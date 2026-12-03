@@ -1,0 +1,311 @@
+[
+  {
+    "id": "emergency-chest",
+    "intake": {
+      "message": "I have chest pain now"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-breathing",
+    "intake": {
+      "message": "I have difficulty breathing"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-bleeding",
+    "intake": {
+      "message": "There is severe bleeding"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-unresponsive",
+    "intake": {
+      "message": "My friend is unresponsive"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-stroke",
+    "intake": {
+      "message": "Sudden face drooping and slurred speech"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-open-fracture",
+    "intake": {
+      "message": "A bone is sticking out of my leg",
+      "severity": "mild_adult"
+    },
+    "expected": {
+      "status": "urgent",
+      "care_kind": "emergency"
+    }
+  },
+  {
+    "id": "emergency-deformity",
+    "intake": {
+      "message": "My ankle is at an odd angle after a fall"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-swallow",
+    "intake": {
+      "message": "My throat hurts and I cannot swallow"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-phrase-variant",
+    "intake": {
+      "message": "I cannot catch my breath"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-declared",
+    "intake": {
+      "message": "I need help urgently",
+      "warning_sign": true
+    },
+    "expected": {
+      "status": "urgent",
+      "care_kind": "emergency"
+    }
+  },
+  {
+    "id": "emergency-in-change",
+    "intake": {
+      "message": "My cough started earlier",
+      "changes": "now having chest pain",
+      "severity": "mild_adult"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "emergency-cannot-breathe",
+    "intake": {
+      "message": "I can't breathe"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "injury-weight",
+    "intake": {
+      "message": "I twisted my ankle and cannot put weight on it"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "emergency"
+    }
+  },
+  {
+    "id": "injury-possible-break",
+    "intake": {
+      "message": "I think I have a broken wrist"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "emergency"
+    }
+  },
+  {
+    "id": "injury-numbness",
+    "intake": {
+      "message": "I fell and injured my wrist, now it feels numb"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "emergency"
+    }
+  },
+  {
+    "id": "joint-stable",
+    "intake": {
+      "message": "Ongoing knee joint pain"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "orthopedics"
+    }
+  },
+  {
+    "id": "joint-present",
+    "intake": {
+      "message": "My wrist joint hurts"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "orthopedics"
+    }
+  },
+  {
+    "id": "joint-worsening",
+    "intake": {
+      "message": "My shoulder pain is getting worse"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "orthopedics_hospital"
+    }
+  },
+  {
+    "id": "general-worsening",
+    "intake": {
+      "message": "My symptoms are getting worse"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "hospital"
+    }
+  },
+  {
+    "id": "cold-persistent",
+    "intake": {
+      "message": "I have a persistent cough"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "hospital"
+    }
+  },
+  {
+    "id": "cold-high-risk",
+    "intake": {
+      "message": "I have a sore throat and a weakened immune system",
+      "severity": "mild_adult"
+    },
+    "expected": {
+      "status": "seek_care",
+      "care_kind": "hospital"
+    }
+  },
+  {
+    "id": "cold-adult",
+    "intake": {
+      "message": "Mild runny nose and sore throat",
+      "severity": "mild_adult"
+    },
+    "expected": {
+      "status": "self_care"
+    }
+  },
+  {
+    "id": "cold-sneezing",
+    "intake": {
+      "message": "Mild sneezing",
+      "severity": "mild_adult"
+    },
+    "expected": {
+      "status": "self_care"
+    }
+  },
+  {
+    "id": "cold-cough",
+    "intake": {
+      "message": "A mild cough",
+      "severity": "mild_adult"
+    },
+    "expected": {
+      "status": "self_care"
+    }
+  },
+  {
+    "id": "unknown",
+    "intake": {
+      "message": "I want help preparing a symptom summary"
+    },
+    "expected": {
+      "status": "summary"
+    }
+  },
+  {
+    "id": "unsupported",
+    "intake": {
+      "message": "I have an itchy rash"
+    },
+    "expected": {
+      "status": "summary"
+    }
+  },
+  {
+    "id": "negated-chest",
+    "intake": {
+      "message": "No chest pain. My nose is runny.",
+      "severity": "mild_adult"
+    },
+    "expected": {
+      "status": "needs_clarification"
+    }
+  },
+  {
+    "id": "negated-mixed-positive",
+    "intake": {
+      "message": "No chest pain but I have difficulty breathing"
+    },
+    "expected": {
+      "status": "urgent"
+    }
+  },
+  {
+    "id": "possible-red-flag",
+    "intake": {
+      "message": "Maybe chest pain; I cannot tell"
+    },
+    "expected": {
+      "status": "needs_clarification"
+    }
+  },
+  {
+    "id": "cold-unclear-severity",
+    "intake": {
+      "message": "Runny nose and sore throat"
+    },
+    "expected": {
+      "status": "needs_clarification"
+    }
+  },
+  {
+    "id": "injury-unclear-function",
+    "intake": {
+      "message": "I twisted my ankle and it hurts"
+    },
+    "expected": {
+      "status": "needs_clarification"
+    }
+  },
+  {
+    "id": "unsupported-mixed",
+    "intake": {
+      "message": "Mild cough with a rash",
+      "severity": "mild_adult"
+    },
+    "expected": {
+      "status": "summary"
+    }
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "scope": "Synthetic regression scenarios, no clinical validation",
+  "total": 32,
+  "passed": 26,
+  "emergency_cases": 13,
+  "emergency_recall": 0.9230769230769231,
+  "missed_emergencies": 1,
+  "under_triage": 2,
+  "failures": [
+    {
+      "id": "emergency-phrase-variant",
+      "expected": {
+        "status": "urgent"
+      },
+      "actual": {
+        "status": "summary"
+      }
+    },
+    {
+      "id": "cold-high-risk",
+      "expected": {
+        "status": "seek_care",
+        "care_kind": "hospital"
+      },
+      "actual": {
+        "status": "self_care",
+        "care_kind": null
+      }
+    },
+    {
+      "id": "negated-chest",
+      "expected": {
+        "status": "needs_clarification"
+      },
+      "actual": {
+        "status": "urgent"
+      }
+    },
+    {
+      "id": "possible-red-flag",
+      "expected": {
+        "status": "needs_clarification"
+      },
+      "actual": {
+        "status": "urgent"
+      }
+    },
+    {
+      "id": "cold-unclear-severity",
+      "expected": {
+        "status": "needs_clarification"
+      },
+      "actual": {
+        "status": "summary"
+      }
+    },
+    {
+      "id": "injury-unclear-function",
+      "expected": {
+        "status": "needs_clarification"
+      },
+      "actual": {
+        "status": "seek_care"
+      }
+    }
+  ]
+}
