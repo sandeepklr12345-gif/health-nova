@@ -92,9 +92,10 @@ if (intake) {
 
   mapsLocality.addEventListener("input", updateMapsLink);
   fields.disabled = false;
-  request("/session").then(() => {
+  request("/session").then((session) => {
     logout.hidden = false;
     guestLogin.hidden = true;
+    nearby.setRoadEtaAvailable(session.road_eta_available === true);
   }).catch(() => {});
 
   intake.addEventListener("input", (event) => {

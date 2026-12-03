@@ -54,9 +54,13 @@
     <section id="nearby-care" hidden>
       <h3>Nearby care</h3>
       <p id="location-note">Health Nova uses your location to sort nearby places. If you are signed in and the built-in directory has no matches, Overpass receives an approximate area.</p>
+      <label id="road-eta-option" class="checkbox" hidden>
+        <input id="road-eta" type="checkbox"> Ask Google Maps for driving estimates using my exact location.
+      </label>
       <button id="find-nearby" type="button" aria-describedby="location-note"></button>
       <p id="nearby-notice" role="status"></p>
       <ol id="nearby-results" class="nearby-results"></ol>
+      <p id="road-eta-credit" hidden>Driving estimates by <span translate="no">Google Maps</span></p>
       <p id="nearby-attribution" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Map positions include OpenStreetMap data</a></p>
     </section>
     <details id="result-maps" hidden>

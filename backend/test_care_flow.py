@@ -59,10 +59,14 @@ class GuestCareTests(unittest.TestCase):
         self.assertEqual((result.status, result.care_kind), ("seek_care", "emergency"))
 
     def test_guests_use_built_in_directory_only(self):
-        with patch("backend.app.find_nearby", return_value=NearbyResponse(facilities=[])) as finder:
-            search = NearbyRequest(latitude=0, longitude=0, kind="hospital")
+        with (
+            patch("backend.app.find_nearby", return_value=NearbyResponse(facilities=[])) as finder,
+            patch("backend.app.add_road_estimates") as estimates,
+        ):
+            search = NearbyRequest(latitude=0, longitude=0, kind="hospital", include_road_eta=True)
             nearby_care(search, guest_request("/care/nearby"), Response())
             finder.assert_called_once_with(search, allow_external=False)
+            estimates.assert_not_called()
 
 
 if __name__ == "__main__":

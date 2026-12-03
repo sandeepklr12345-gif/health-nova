@@ -1,6 +1,7 @@
 """Find nearby care using H3 and public OpenStreetMap facility tags."""
 
 from functools import lru_cache
+from datetime import date
 from pathlib import Path
 import time
 from typing import Literal, NotRequired, TypedDict
@@ -9,6 +10,7 @@ import httpx
 from pydantic import BaseModel, Field, HttpUrl, TypeAdapter
 
 from .symptom_intake import CareKind
+from .road_eta import road_durations
 
 
 OVERPASS_URL = "https://overpass.private.coffee/api/interpreter"
@@ -28,6 +30,7 @@ class NearbyRequest(BaseModel):
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     kind: CareKind
+    include_road_eta: bool = False
 
 
 class Facility(BaseModel):
@@ -38,12 +41,17 @@ class Facility(BaseModel):
     distance_km: float
     address: str | None = None
     info_url: HttpUrl | None = None
+    phone: str | None = None
+    phone_source_url: HttpUrl | None = None
+    source_checked_on: date | None = None
+    drive_seconds: float | None = None
 
 
 class NearbyResponse(BaseModel):
     radius_km: int = DISTANCE_LIMIT_KM
     facilities: list[Facility]
     directory: Literal["bengaluru", "openstreetmap", "local_only"] = "openstreetmap"
+    ranking: Literal["straight_line", "road_eta"] = "straight_line"
 
 
 class FacilityRecord(TypedDict):
@@ -52,6 +60,9 @@ class FacilityRecord(TypedDict):
     coords: tuple[float, float]
     address: NotRequired[str]
     info_url: NotRequired[HttpUrl]
+    phone: NotRequired[str]
+    phone_source_url: NotRequired[HttpUrl]
+    source_checked_on: NotRequired[date]
 
 
 class LocalFacility(BaseModel):
@@ -62,6 +73,9 @@ class LocalFacility(BaseModel):
     emergency_url: HttpUrl
     orthopedics_url: HttpUrl
     location_source_url: HttpUrl
+    phone: str = Field(pattern=r"^\+?[0-9]{7,15}$")
+    phone_source_url: HttpUrl
+    source_checked_on: date
 
 
 @lru_cache(maxsize=1)
@@ -77,6 +91,9 @@ def local_records(kind: CareKind) -> list[FacilityRecord]:
             "coords": (site.latitude, site.longitude),
             "address": site.address,
             "info_url": site.emergency_url if kind == "emergency" else site.orthopedics_url,
+            "phone": site.phone,
+            "phone_source_url": site.phone_source_url,
+            "source_checked_on": site.source_checked_on,
         }
         for site in local_directory()
     ]
@@ -179,6 +196,21 @@ def find_nearby(search: NearbyRequest, *, allow_external: bool = True) -> Nearby
     return NearbyResponse(facilities=rank_facilities(rows, location, neighbors, search.kind))
 
 
+def add_road_estimates(search: NearbyRequest, result: NearbyResponse) -> NearbyResponse:
+    if not search.include_road_eta or search.kind == "emergency" or not result.facilities:
+        return result
+    destinations = [(facility.latitude, facility.longitude) for facility in result.facilities]
+    durations = road_durations((search.latitude, search.longitude), destinations)
+    if durations is None:
+        return result
+    facilities = [
+        facility.model_copy(update={"drive_seconds": seconds})
+        for facility, seconds in zip(result.facilities, durations, strict=True)
+    ]
+    facilities.sort(key=lambda facility: facility.drive_seconds)
+    return result.model_copy(update={"facilities": facilities, "ranking": "road_eta"})
+
+
 def rank_facilities(
     rows: list[FacilityRecord] | tuple[FacilityRecord, ...],
     location: tuple[float, float],
@@ -210,6 +242,8 @@ def rank_facilities(
             name=name, kind=label, latitude=coords[0], longitude=coords[1],
             distance_km=round(distance, 2),
             address=row.get("address"), info_url=row.get("info_url"),
+            phone=row.get("phone"), phone_source_url=row.get("phone_source_url"),
+            source_checked_on=row.get("source_checked_on"),
         ))
         if len(facilities) == RESULT_LIMIT:
             break

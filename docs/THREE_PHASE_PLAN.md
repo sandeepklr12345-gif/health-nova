@@ -26,3 +26,15 @@ Add source, verification date, and published contact details for selected Bengal
 - [NHS sprains and strains guidance](https://www.nhs.uk/conditions/sprains-and-strains/)
 
 The cases use invented inputs. Expected outcomes are engineering expectations for the current feature scope. A summary result means the app cannot suggest a specific route for that input. It does not indicate that care is unnecessary.
+
+## Results
+
+| Check | Baseline | After guided follow-ups |
+| --- | ---: | ---: |
+| Scenarios matched | 26 of 32 | 32 of 32 |
+| Expected emergencies matched | 12 of 13 | 13 of 13 |
+| Under-triage cases in the suite | 2 | 0 |
+
+See [baseline data](CARE_BASELINE.json) and the [Phase 2 report](CARE_PHASE_2.json).
+
+The directory now includes eight selected Bengaluru hospitals. The road-ranking regression uses the same two simulated candidates: distance puts the facility 1.1 km away first, but the mock driving estimates put the 2.2 km facility first (6 min versus 20 min). This verifies ordering and fallback behavior. It does not measure actual Bengaluru traffic or show a real travel-time improvement.

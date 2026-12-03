@@ -5,6 +5,9 @@ function nearbyFinder(root, request) {
   const list = section.querySelector("#nearby-results");
   const attribution = section.querySelector("#nearby-attribution");
   const widerSearch = root.querySelector("#result-maps");
+  const roadOption = section.querySelector("#road-eta-option");
+  const roadInput = section.querySelector("#road-eta");
+  const roadCredit = section.querySelector("#road-eta-credit");
   const labels = {
     emergency: "Find emergency departments near me",
     orthopedics: "Find orthopedics near me",
@@ -13,6 +16,12 @@ function nearbyFinder(root, request) {
   };
   let kind;
   let revision = 0;
+  let roadEtaAvailable = false;
+
+  function setRoadEtaAvailable(available) {
+    roadEtaAvailable = available;
+    roadOption.hidden = !available || !kind || kind === "emergency";
+  }
 
   function reset(nextKind) {
     revision += 1;
@@ -23,9 +32,12 @@ function nearbyFinder(root, request) {
     notice.textContent = "";
     list.replaceChildren();
     attribution.hidden = true;
+    roadCredit.hidden = true;
+    roadInput.checked = false;
+    setRoadEtaAvailable(roadEtaAvailable);
   }
 
-  function showFacilities(data) {
+  function showFacilities(data, requestedRoadEta) {
     if (!data.facilities.length) {
       notice.textContent = data.directory === "local_only"
         ? "The built-in directory has no nearby match. Try Google Maps below or log in to search the online directory."
@@ -50,7 +62,35 @@ function nearbyFinder(root, request) {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = "Directions to " + facility.name;
-      entry.append(name, details, link);
+      entry.append(name, details);
+      if (typeof facility.drive_seconds === "number") {
+        const duration = document.createElement("p");
+        duration.className = "drive-estimate";
+        duration.textContent = "About " + Math.max(1, Math.ceil(facility.drive_seconds / 60)) + " min by car";
+        entry.append(duration);
+      }
+      if (facility.address) {
+        const address = document.createElement("p");
+        address.textContent = facility.address;
+        entry.append(address);
+      }
+      entry.append(link);
+      if (facility.phone) {
+        const contact = document.createElement("p");
+        const tel = document.createElement("a");
+        tel.href = "tel:" + facility.phone;
+        tel.textContent = "Hospital contact: " + facility.phone;
+        contact.append(tel);
+        if (facility.phone_source_url) {
+          const source = document.createElement("a");
+          source.href = facility.phone_source_url;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "Phone source";
+          contact.append(document.createTextNode(" � "), source);
+        }
+        entry.append(contact);
+      }
       if (facility.info_url) {
         const info = document.createElement("p");
         const source = document.createElement("a");
@@ -61,12 +101,23 @@ function nearbyFinder(root, request) {
         info.append(source);
         entry.append(info);
       }
+      if (facility.source_checked_on) {
+        const date = document.createElement("p");
+        date.textContent = "Published sources checked " + facility.source_checked_on;
+        entry.append(date);
+      }
       return entry;
     });
     list.replaceChildren(...entries);
-    notice.textContent = data.directory === "bengaluru"
-      ? "Selected Bengaluru listings, sorted by distance. Check with the hospital about availability."
-      : "Sorted by distance. Availability and services may change.";
+    const source = data.directory === "bengaluru" ? "Selected Bengaluru listings. " : "";
+    roadCredit.hidden = data.ranking !== "road_eta";
+    if (data.ranking === "road_eta") {
+      notice.textContent = source + "Sorted by estimated driving time. Confirm service availability with the hospital.";
+    } else if (requestedRoadEta) {
+      notice.textContent = source + "Driving estimates were unavailable. Sorted by straight-line distance.";
+    } else {
+      notice.textContent = source + "Sorted by straight-line distance. Service availability may change.";
+    }
     attribution.hidden = false;
   }
 
@@ -79,9 +130,11 @@ function nearbyFinder(root, request) {
 
     const current = ++revision;
     const requestedKind = kind;
+    const requestedRoadEta = roadEtaAvailable && kind !== "emergency" && roadInput.checked;
     findButton.disabled = true;
     list.replaceChildren();
     attribution.hidden = true;
+    roadCredit.hidden = true;
     notice.textContent = "Getting your location.";
     let position;
     try {
@@ -100,8 +153,10 @@ function nearbyFinder(root, request) {
     notice.textContent = "Searching nearby.";
     try {
       const {latitude, longitude} = position.coords;
-      const data = await request("/care/nearby", {latitude, longitude, kind: requestedKind});
-      if (current === revision) showFacilities(data);
+      const data = await request("/care/nearby", {
+        latitude, longitude, kind: requestedKind, include_road_eta: requestedRoadEta,
+      });
+      if (current === revision) showFacilities(data, requestedRoadEta);
     } catch (error) {
       if (current === revision) {
         if (error.status === 401) window.location.replace("/login.html");
@@ -117,5 +172,5 @@ function nearbyFinder(root, request) {
     }
   });
 
-  return {reset};
+  return {reset, setRoadEtaAvailable};
 }

@@ -32,6 +32,7 @@ The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. Lang
 - Symptom text is processed locally for each request and is not saved in the account database or sent to Groq. Google Maps opens only when clicked. Wider searches send the care category and optional area, while directions links send the selected facility's coordinates.
 - **Find near me** asks for browser location after the user clicks. Health Nova uses [H3](https://h3geo.org/docs/quickstart/) to sort up to five category matches within a 7 km straight-line limit. It does not save the exact location.
 - The app checks a [small Bengaluru directory](backend/data/bengaluru_facilities.json) first. Each entry lists the hospital's published sources for emergency and orthopedics services and the source of its map position. These are selected listings and service availability may change.
+- The local directory has eight selected hospitals, including Whitefield and JP Nagar. It shows each hospital's published phone number, source link, and the date its published information was checked. A source check is not confirmation that the department has space or a clinician available now.
 - If the Bengaluru directory has no match, [Overpass](https://overpass.private.coffee/) receives the center of a larger H3 cell and returns listings from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Orthopedics and emergency results require relevant map tags. Each nearby result opens directions to that facility. If live lookup fails, the wider Maps search opens below the result.
 - A user can indicate an emergency directly. The app checks for a small set of warning phrases first. It asks a follow-up question for some unclear phrases, uncertain cold symptoms, and injuries with unclear movement or weight bearing. This limited rule set can still miss warning signs. The response explains the reason for its next step.
 - Guests can use the care flow and the built-in Bengaluru directory. Signing in enables the optional Groq card ordering and the wider Overpass directory lookup.
@@ -47,6 +48,19 @@ The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. Lang
 | Knee joint pain | I'm unsure | Find orthopedics near me, with a wider Google Maps search available |
 | Twisted my ankle and cannot put weight on it | I'm unsure | Urgent injury assessment and hospital search |
 | Bone is sticking out of my leg | Mild symptoms in an adult | Emergency prompt with a secondary emergency department search |
+
+## Optional driving estimates
+
+Set `GOOGLE_ROUTES_API_KEY` in the Uvicorn terminal only if you have enabled the [Google Routes API](https://developers.google.com/maps/documentation/routes/get-api-key) and its billing. Signed-in users can then choose to send their exact location and the shortlisted facility coordinates to Google Maps for driving estimates. Emergency lookups use distance ordering. Rankings stay by distance if the key is absent, the user leaves the option unchecked, or an estimate is unavailable. Estimates are calculated for the displayed candidates and are not stored.
+
+## Evaluate care routing
+
+```powershell
+python -m backend.evaluate_care --strict
+python -m unittest backend.test_care_flow backend.test_nearby_care
+```
+
+See the [three-phase plan](docs/THREE_PHASE_PLAN.md), [baseline](docs/CARE_BASELINE.json), and [Phase 2 report](docs/CARE_PHASE_2.json). The synthetic scenarios and mocked route responses are engineering checks.
 
 ## Evaluate the legacy classifier
 

@@ -6,7 +6,10 @@
     "address": "5 Nrupathunga Road, Bengaluru 560001",
     "emergency_url": "https://www.stmarthas.in/public/critical-care/24-hour-emergency-casualty-services",
     "orthopedics_url": "https://www.stmarthas.in/public/speciality/orthopaedics",
-    "location_source_url": "https://www.openstreetmap.org/way/38542913"
+    "location_source_url": "https://www.openstreetmap.org/way/38542913",
+    "phone": "08040128250",
+    "phone_source_url": "https://www.stmarthas.in/contact-us",
+    "source_checked_on": "2026-12-03"
   },
   {
     "name": "Manipal Hospital, Old Airport Road",
@@ -15,7 +18,10 @@
     "address": "98 HAL Old Airport Road, Kodihalli, Bengaluru 560017",
     "emergency_url": "https://www.manipalhospitals.com/oldairportroad/contact-us/",
     "orthopedics_url": "https://www.manipalhospitals.com/oldairportroad/specialities/orthopaedics/",
-    "location_source_url": "https://www.findlatitudeandlongitude.com/l/Manipal%2BHospital%2C%2BHAL%2BOld%2BAirport%2BRoad%2C%2BThimmah%2BReddy%2BColony%2C%2BKonena%2BAgrahara%2BWard%2C%2BEast%2BZone%2C%2BBengaluru%2C%2BBangalore%2BEast%2C%2BBengal/9754521/"
+    "location_source_url": "https://www.findlatitudeandlongitude.com/l/Manipal%2BHospital%2C%2BHAL%2BOld%2BAirport%2BRoad%2C%2BThimmah%2BReddy%2BColony%2C%2BKonena%2BAgrahara%2BWard%2C%2BEast%2BZone%2C%2BBengaluru%2C%2BBangalore%2BEast%2C%2BBengal/9754521/",
+    "phone": "18001025555",
+    "phone_source_url": "https://www.manipalhospitals.com/oldairportroad/contact-us/",
+    "source_checked_on": "2026-12-03"
   },
   {
     "name": "St. John's Medical College Hospital",
@@ -24,7 +30,10 @@
     "address": "Sarjapur Road, Koramangala, Bengaluru 560034",
     "emergency_url": "https://www.stjohns.in/medicalcollege/departments-details/emergency-medicine",
     "orthopedics_url": "https://www.stjohns.in/medicalcollege/departments-details/orthopaedics",
-    "location_source_url": "https://www.stjohns.in/brigade-meadows/our-story"
+    "location_source_url": "https://www.stjohns.in/brigade-meadows/our-story",
+    "phone": "08022065003",
+    "phone_source_url": "https://www.stjohns.in/hospital/patient-information/teleconsultation",
+    "source_checked_on": "2026-12-03"
   },
   {
     "name": "Bangalore Baptist Hospital",
@@ -33,7 +42,10 @@
     "address": "Bellary Road, Hebbal, Bengaluru 560024",
     "emergency_url": "https://bbh.org.in/specialities/emergency-medicine/",
     "orthopedics_url": "https://bbh.org.in/specialities/orthopaedics/",
-    "location_source_url": "https://www.findlatitudeandlongitude.com/l/Bangalore%2BBaptist%2BHospital%2C%2BBellary%2BRoad%2C%2BHebbal%2C%2BHebbala%2BWard%2C%2BEast%2BZone%2C%2BBengaluru%2C%2BBangalore%2BNorth%2C%2BBangalore%2BUrban%2C%2BKarnatak/8790196/gps-coordinates-converter/"
+    "location_source_url": "https://www.findlatitudeandlongitude.com/l/Bangalore%2BBaptist%2BHospital%2C%2BBellary%2BRoad%2C%2BHebbal%2C%2BHebbala%2BWard%2C%2BEast%2BZone%2C%2BBengaluru%2C%2BBangalore%2BNorth%2C%2BBangalore%2BUrban%2C%2BKarnatak/8790196/gps-coordinates-converter/",
+    "phone": "08022024700",
+    "phone_source_url": "https://bbh.org.in/contact/",
+    "source_checked_on": "2026-12-03"
   },
   {
     "name": "Sakra World Hospital",
@@ -42,7 +54,10 @@
     "address": "52/2 and 52/3 Devarabeesanahalli, Bengaluru 560103",
     "emergency_url": "https://sakraworldhospital.com/emergency-service",
     "orthopedics_url": "https://www.sakraworldhospital.com/doctors-list/speciality/orthopaedics-in-bangalore",
-    "location_source_url": "https://www.openstreetmap.org/way/631580848"
+    "location_source_url": "https://www.openstreetmap.org/way/631580848",
+    "phone": "08049694969",
+    "phone_source_url": "https://www.sakraworldhospital.com/contact-us",
+    "source_checked_on": "2026-12-03"
   },
   {
     "name": "SPARSH Hospital, Yeswanthpur",
@@ -51,6 +66,33 @@
     "address": "4/1 Tumkur Road, Yeswanthpur, Bengaluru 560022",
     "emergency_url": "https://www.sparshhospital.com/hospitals/sparsh-hospital-yeswanthpur/",
     "orthopedics_url": "https://www.sparshhospital.com/hospitals/sparsh-hospital-yeswanthpur/",
-    "location_source_url": "https://www.dredge-india.com/files/vidal-hosp-list.pdf#page=22"
+    "location_source_url": "https://www.dredge-india.com/files/vidal-hosp-list.pdf#page=22",
+    "phone": "08065917034",
+    "phone_source_url": "https://www.sparshhospital.com/hospitals/sparsh-hospital-yeswanthpur/",
+    "source_checked_on": "2026-12-03"
+  },
+  {
+    "name": "Manipal Hospital, Whitefield",
+    "latitude": 12.988097,
+    "longitude": 77.728646,
+    "address": "ITPL Main Road, opposite Prestige Shantiniketan, Whitefield, Bengaluru 560066",
+    "emergency_url": "https://www.manipalhospitals.com/whitefield/contact-us/",
+    "orthopedics_url": "https://www.manipalhospitals.com/whitefield/specialities/orthopaedics/",
+    "location_source_url": "https://www.wikidata.org/wiki/Q62078608",
+    "phone": "18001025555",
+    "phone_source_url": "https://www.manipalhospitals.com/whitefield/contact-us/",
+    "source_checked_on": "2026-12-03"
+  },
+  {
+    "name": "Aster RV Hospital, JP Nagar",
+    "latitude": 12.91142,
+    "longitude": 77.58503,
+    "address": "CA-37 24th Main Road, 1st Phase, JP Nagar, Bengaluru 560078",
+    "emergency_url": "https://www.asterhospitals.in/hospitals/aster-rv-bangalore/specialities/emergency-medicine",
+    "orthopedics_url": "https://www.asterhospitals.in/hospitals/aster-rv-bangalore/center-of-excellences/orthopaedics",
+    "location_source_url": "https://www.openstreetmap.org/way/32258435",
+    "phone": "08066040400",
+    "phone_source_url": "https://www.asterhospitals.in/hospitals/aster-rv-bangalore",
+    "source_checked_on": "2026-12-03"
   }
 ]

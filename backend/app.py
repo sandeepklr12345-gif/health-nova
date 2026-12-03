@@ -9,7 +9,8 @@ from fastapi.staticfiles import StaticFiles
 from . import accounts
 from .accounts import Credentials, Signup
 from .services.care_flow import recommend
-from .services.nearby_care import NearbyRequest, NearbyResponse, NearbyUnavailable, find_nearby
+from .services.nearby_care import NearbyRequest, NearbyResponse, NearbyUnavailable, add_road_estimates, find_nearby
+from .services.road_eta import road_eta_enabled
 from .services.symptom_intake import IntakeResponse, SymptomIntake
 
 
@@ -92,7 +93,7 @@ def logout(request: Request):
 def session(request: Request, response: Response):
     email = accounts.session_email(request.cookies.get(accounts.COOKIE))
     response.headers["Cache-Control"] = "no-store"
-    return {"email": email}
+    return {"email": email, "road_eta_available": road_eta_enabled()}
 
 
 @app.post("/chat")
@@ -109,6 +110,7 @@ def nearby_care(search: NearbyRequest, request: Request, response: Response) -> 
     email = accounts.current_email(request.cookies.get(accounts.COOKIE))
     response.headers["Cache-Control"] = "no-store"
     try:
-        return find_nearby(search, allow_external=email is not None)
+        result = find_nearby(search, allow_external=email is not None)
+        return add_road_estimates(search, result) if email else result
     except NearbyUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
