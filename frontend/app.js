@@ -46,6 +46,31 @@ if (intake) {
   const logout = document.querySelector("#logout");
   const result = document.querySelector("#result");
   const button = intake.querySelector("button");
+  const recommendations = document.querySelector("#result-recommendations");
+  const maps = document.querySelector("#result-maps");
+  const mapsLocality = document.querySelector("#maps-locality");
+  const mapsLink = document.querySelector("#maps-link");
+  const resultTitles = {
+    urgent: "Get emergency help",
+    seek_care: "Find care",
+    self_care: "Home care options",
+    summary: "Your symptom summary",
+  };
+  let mapsQuery = "";
+
+  function updateMapsLink() {
+    if (!mapsQuery) {
+      mapsLink.removeAttribute("href");
+      return;
+    }
+    const locality = mapsLocality.value.trim();
+    const url = new URL("https://www.google.com/maps/search/");
+    url.searchParams.set("api", "1");
+    url.searchParams.set("query", locality ? mapsQuery + " in " + locality : mapsQuery + " near me");
+    mapsLink.href = url.href;
+  }
+
+  mapsLocality.addEventListener("input", updateMapsLink);
   request("/session").then(() => {
     fields.disabled = false;
     logout.disabled = false;
@@ -66,8 +91,19 @@ if (intake) {
       const reply = await request("/chat", data);
       const urgent = reply.status === "urgent";
       result.classList.toggle("urgent", urgent);
-      document.querySelector("#result-title").textContent = urgent ? "Get emergency help" : "Your symptom summary";
+      document.querySelector("#result-title").textContent = resultTitles[reply.status];
       document.querySelector("#result-reply").textContent = reply.reply;
+      const cards = (reply.recommendations || []).map((text) => {
+        const item = document.createElement("li");
+        item.textContent = text;
+        return item;
+      });
+      recommendations.replaceChildren(...cards);
+      recommendations.hidden = cards.length === 0;
+      mapsQuery = reply.maps_query || "";
+      maps.hidden = !mapsQuery;
+      mapsLink.textContent = reply.care_label ? reply.care_label + " on Google Maps" : "";
+      updateMapsLink();
       document.querySelector("#result-limitation").textContent = reply.limitation;
       const summary = document.querySelector("#result-summary");
       summary.textContent = reply.summary || "";

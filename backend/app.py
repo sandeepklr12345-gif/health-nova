@@ -8,7 +8,8 @@ from fastapi.staticfiles import StaticFiles
 
 from . import accounts
 from .accounts import Credentials, Signup
-from .services.symptom_intake import IntakeResponse, SymptomIntake, summarize
+from .services.care_flow import recommend
+from .services.symptom_intake import IntakeResponse, SymptomIntake
 
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
@@ -98,4 +99,4 @@ def chat(intake: SymptomIntake, request: Request, response: Response) -> IntakeR
     require_same_origin(request)
     accounts.session_email(request.cookies.get(accounts.COOKIE))
     response.headers["Cache-Control"] = "no-store"
-    return summarize(intake)
+    return recommend(intake)

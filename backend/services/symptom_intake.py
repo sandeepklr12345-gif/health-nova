@@ -23,6 +23,7 @@ class SymptomIntake(BaseModel):
     duration: str = Field(default="", max_length=120)
     changes: str = Field(default="", max_length=250)
     warning_sign: bool = False
+    severity: Literal["unsure", "mild_adult", "worsening"] = "unsure"
 
     @field_validator("message", "duration", "changes", mode="before")
     @classmethod
@@ -31,11 +32,14 @@ class SymptomIntake(BaseModel):
 
 
 class IntakeResponse(BaseModel):
-    status: Literal["urgent", "summary"]
+    status: Literal["urgent", "seek_care", "self_care", "summary"]
     reply: str
     limitation: str = LIMITATION
     summary: str | None = None
     source_url: str | None = None
+    recommendations: list[str] = Field(default_factory=list)
+    care_label: str | None = None
+    maps_query: str | None = None
 
 
 def summarize(intake: SymptomIntake) -> IntakeResponse:

@@ -1,6 +1,6 @@
 # Health Nova
 
-Health Nova helps users prepare a symptom summary to share with a healthcare professional. This educational project cannot diagnose a condition or rule out an emergency.
+Health Nova offers general home care information, links to nearby care, and a symptom summary users can share with a healthcare professional. This educational project cannot diagnose a condition or rule out an emergency.
 
 ## Run locally
 
@@ -12,15 +12,37 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000. Create an account using a demo email and a password of at least 12 characters. Log in and enter a sample symptom description. The app returns either a summary or an emergency prompt. Log out when finished. API docs are available at http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8000 and use a demo email and a password of at least 12 characters. Log in and describe a sample concern. API docs are available at http://127.0.0.1:8000/docs.
+
+## Enable Groq
+
+In PowerShell 7, set the key in the terminal that starts Uvicorn:
+
+```powershell
+$env:GROQ_API_KEY = Read-Host "Groq API key" -MaskInput
+.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. LangGraph runs the routing on the server, and the Groq call receives the same fixed catalogue for each eligible request. Groq can order the cards. The app decides eligibility, retains only approved text, and uses local ordering when the key is missing or the provider fails.
 
 ## How it works
 
 - FastAPI serves the pages and API from the same origin.
 - Accounts and expiring sessions persist in a local SQLite database. Passwords are salted and hashed using scrypt. The session cookie is HTTP-only and is marked Secure when the server sees HTTPS.
-- Symptom text is processed for each request and is not saved in the account database. There are no external services in the symptom flow.
+- Symptom text is processed locally for each request and is not saved in the account database or sent to Groq. Maps links open only when clicked and send the care category and optional city or area to Google. Google Maps supplies the listings. Confirm availability directly with the provider.
 - A user can indicate an emergency directly. A limited phrase matcher can also surface an emergency prompt. It does not understand context or negation and can miss emergencies or flag non-urgent messages.
 - The prompt refers users to their local emergency services. The emergency examples are based on [NHS ambulance guidance](https://www.nwas.nhs.uk/services/urgent-and-emergency-care-999/when-to-call-999/).
+- The self-care route covers selected mild adult cold symptoms and uses [NHS common cold guidance](https://www.nhs.uk/conditions/common-cold/). For medicines, the app directs the user to a pharmacist. Prescriptions require a qualified clinician.
+- Bone and joint concerns can open an orthopedics search. Possible fractures or concerning injury signs prompt urgent assessment, based on [NHS injury guidance](https://www.nhs.uk/conditions/sprains-and-strains/).
+
+## Demo inputs
+
+| Symptoms | Selection | Expected result |
+| --- | --- | --- |
+| Mild sore throat and runny nose | Mild symptoms in an adult | Home care cards and a pharmacist suggestion |
+| Knee joint pain | I'm unsure | Orthopedics search with optional city |
+| Twisted my ankle and cannot put weight on it | I'm unsure | Urgent injury assessment and hospital search |
+| Bone is sticking out of my leg | Mild symptoms in an adult | Emergency prompt |
 
 ## Evaluate the legacy classifier
 

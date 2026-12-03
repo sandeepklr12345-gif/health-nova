@@ -22,8 +22,14 @@
         <input id="duration" name="duration" maxlength="120">
         <label for="changes">What has changed? <span>(optional)</span></label>
         <input id="changes" name="changes" maxlength="250">
+        <label for="severity">How would you describe the symptoms?</label>
+        <select id="severity" name="severity">
+          <option value="unsure">I'm unsure</option>
+          <option value="mild_adult">Mild symptoms in an adult</option>
+          <option value="worsening">Severe or getting worse</option>
+        </select>
         <label class="checkbox"><input name="warning_sign" type="checkbox"> I’m concerned this could be an emergency.</label>
-        <button type="submit">Create summary</button>
+        <button type="submit">See care options</button>
       </fieldset>
     </form>
     <p id="notice" class="notice" role="status"></p>
@@ -31,9 +37,16 @@
   <section class="card" id="result" aria-live="polite" hidden>
     <h2 id="result-title"></h2>
     <p id="result-reply"></p>
+    <ul id="result-recommendations" hidden></ul>
+    <div id="result-maps" hidden>
+      <label for="maps-locality">City or area <span>(optional)</span></label>
+      <input id="maps-locality" maxlength="80" placeholder="e.g. Bengaluru" aria-describedby="maps-note">
+      <p id="maps-note">Google Maps receives the care category and any area you enter when you open the search.</p>
+      <a id="maps-link" class="button" target="_blank" rel="noopener noreferrer"></a>
+    </div>
     <p class="summary" id="result-summary" hidden></p>
     <p id="result-limitation"></p>
-    <a id="result-source" hidden>Emergency warning signs from the NHS</a>
+    <a id="result-source" hidden>Read the NHS guidance</a>
   </section>
 </main>
 <footer>Educational tool for preparing a symptom summary. It cannot diagnose conditions or rule out emergencies.</footer>
