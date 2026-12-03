@@ -27,7 +27,9 @@ function nearbyFinder(root, request) {
 
   function showFacilities(data) {
     if (!data.facilities.length) {
-      notice.textContent = "No matching facilities were found in the nearby map data. Try the wider Google Maps search below.";
+      notice.textContent = data.directory === "local_only"
+        ? "The built-in directory has no nearby match. Try Google Maps below or log in to search the online directory."
+        : "No matching facilities were found in the nearby map data. Try the wider Google Maps search below.";
       widerSearch.open = true;
       attribution.hidden = false;
       return;

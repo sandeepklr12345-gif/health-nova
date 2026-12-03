@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from .emergency import has_warning_phrase
+from .emergency import warning_context
 
 
 LIMITATION = (
@@ -17,6 +17,13 @@ EMERGENCY_GUIDANCE = (
 )
 SOURCE = "https://www.nwas.nhs.uk/services/urgent-and-emergency-care-999/when-to-call-999/"
 CareKind = Literal["emergency", "orthopedics", "orthopedics_hospital", "hospital"]
+QuestionId = Literal["warning_now", "mild_adult", "injury_function"]
+Answer = Literal["yes", "no", "unsure"]
+
+
+class FollowUp(BaseModel):
+    id: QuestionId
+    prompt: str
 
 
 class SymptomIntake(BaseModel):
@@ -25,6 +32,7 @@ class SymptomIntake(BaseModel):
     changes: str = Field(default="", max_length=250)
     warning_sign: bool = False
     severity: Literal["unsure", "mild_adult", "worsening"] = "unsure"
+    answers: dict[QuestionId, Answer] = Field(default_factory=dict)
 
     @field_validator("message", "duration", "changes", mode="before")
     @classmethod
@@ -33,7 +41,7 @@ class SymptomIntake(BaseModel):
 
 
 class IntakeResponse(BaseModel):
-    status: Literal["urgent", "seek_care", "self_care", "summary"]
+    status: Literal["urgent", "seek_care", "self_care", "summary", "needs_clarification"]
     reply: str
     limitation: str = LIMITATION
     summary: str | None = None
@@ -42,15 +50,21 @@ class IntakeResponse(BaseModel):
     care_label: str | None = None
     maps_query: str | None = None
     care_kind: CareKind | None = None
+    reason: str | None = None
+    follow_up: FollowUp | None = None
+
+
+def emergency_result(source: str = SOURCE) -> IntakeResponse:
+    return IntakeResponse(
+        status="urgent", reply=EMERGENCY_GUIDANCE, source_url=source,
+        care_kind="emergency", reason="A possible emergency warning sign was reported.",
+    )
 
 
 def summarize(intake: SymptomIntake) -> IntakeResponse:
     fields = (intake.message, intake.duration, intake.changes)
-    if intake.warning_sign or any(has_warning_phrase(field) for field in fields):
-        return IntakeResponse(
-            status="urgent", reply=EMERGENCY_GUIDANCE, source_url=SOURCE,
-            care_kind="emergency",
-        )
+    if intake.warning_sign or any(warning_context(field) == "present" for field in fields):
+        return emergency_result()
 
     lines = [f"Symptoms: {intake.message}"]
     if intake.duration:
@@ -60,5 +74,6 @@ def summarize(intake: SymptomIntake) -> IntakeResponse:
     return IntakeResponse(
         status="summary",
         reply="You can share this summary with a healthcare professional.",
+        reason="The available answers did not identify a specific care pathway.",
         summary="\n".join(lines),
     )

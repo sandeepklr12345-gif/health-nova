@@ -113,7 +113,7 @@ def create_session(details, previous_token=None):
     return token
 
 
-def session_email(token):
+def current_email(token):
     if token:
         with connect() as db:
             row = db.execute(
@@ -122,6 +122,13 @@ def session_email(token):
             ).fetchone()
         if row:
             return row[0]
+    return None
+
+
+def session_email(token):
+    email = current_email(token)
+    if email:
+        return email
     raise HTTPException(401, "Please log in first.")
 
 

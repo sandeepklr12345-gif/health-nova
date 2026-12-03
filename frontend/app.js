@@ -44,6 +44,7 @@ const intake = document.querySelector("#intake-form");
 if (intake) {
   const fields = intake.querySelector("fieldset");
   const logout = document.querySelector("#logout");
+  const guestLogin = document.querySelector("#guest-login");
   const result = document.querySelector("#result");
   const button = intake.querySelector("button");
   const recommendations = document.querySelector("#result-recommendations");
@@ -51,13 +52,31 @@ if (intake) {
   const mapsLocality = document.querySelector("#maps-locality");
   const mapsLink = document.querySelector("#maps-link");
   const nearby = nearbyFinder(result, request);
+  const followUp = document.querySelector("#follow-up");
+  const followUpQuestion = document.querySelector("#follow-up-question");
+  const followUpAnswer = document.querySelector("#follow-up-answer");
+  const resultReason = document.querySelector("#result-reason");
   const resultTitles = {
     urgent: "Get emergency help",
     seek_care: "Find care",
     self_care: "Home care options",
     summary: "Your symptom summary",
+    needs_clarification: "One more question",
   };
   let mapsQuery = "";
+  let currentQuestion;
+  let answers = {};
+  let intakeRevision = 0;
+
+  function showFollowUp(question) {
+    currentQuestion = question;
+    followUp.hidden = !question;
+    followUpQuestion.textContent = question?.prompt || "";
+    followUpAnswer.value = "";
+    followUpAnswer.disabled = !question;
+    followUpAnswer.required = Boolean(question);
+    button.textContent = question ? "Submit answer" : "See care options";
+  }
 
   function updateMapsLink() {
     if (!mapsQuery) {
@@ -72,16 +91,25 @@ if (intake) {
   }
 
   mapsLocality.addEventListener("input", updateMapsLink);
+  fields.disabled = false;
   request("/session").then(() => {
-    fields.disabled = false;
-    logout.disabled = false;
-  }).catch((error) => {
-    if (error.status === 401) window.location.replace("/login.html");
-    else reportError(error);
+    logout.hidden = false;
+    guestLogin.hidden = true;
+  }).catch(() => {});
+
+  intake.addEventListener("input", (event) => {
+    if (event.target !== followUpAnswer) {
+      intakeRevision += 1;
+      answers = {};
+      showFollowUp(null);
+      result.hidden = true;
+      nearby.reset();
+    }
   });
 
   intake.addEventListener("submit", async (event) => {
     event.preventDefault();
+    const submittedRevision = intakeRevision;
     result.hidden = true;
     nearby.reset();
     maps.open = false;
@@ -91,13 +119,19 @@ if (intake) {
       const inputs = new FormData(intake);
       const data = Object.fromEntries(inputs);
       data.warning_sign = inputs.has("warning_sign");
+      if (currentQuestion) answers[currentQuestion.id] = followUpAnswer.value;
+      data.answers = answers;
       const reply = await request("/chat", data);
+      if (submittedRevision !== intakeRevision) return;
       const urgent = reply.status === "urgent";
       result.classList.toggle("urgent", urgent);
       document.querySelector("#emergency-map").hidden = !urgent;
       nearby.reset(reply.care_kind);
       document.querySelector("#result-title").textContent = resultTitles[reply.status];
       document.querySelector("#result-reply").textContent = reply.reply;
+      resultReason.textContent = reply.reason ? "Why this next step: " + reply.reason : "";
+      resultReason.hidden = !reply.reason;
+      showFollowUp(reply.follow_up);
       const cards = (reply.recommendations || []).map((text) => {
         const item = document.createElement("li");
         item.textContent = text;
@@ -118,10 +152,10 @@ if (intake) {
       source.hidden = !reply.source_url;
       if (reply.source_url) source.href = reply.source_url;
       result.hidden = false;
+      if (reply.follow_up) followUpAnswer.focus();
       notice.textContent = "";
     } catch (error) {
-      if (error.status === 401) window.location.replace("/login.html");
-      else reportError(error);
+      if (submittedRevision === intakeRevision) reportError(error);
     } finally {
       button.disabled = false;
     }

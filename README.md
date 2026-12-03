@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 and use a demo email and a password of at least 12 characters. Log in and describe a sample concern. API docs are available at http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8000 and choose **Continue as guest** to try the care flow. Accounts are optional. To test an account, use a demo email and a password of at least 12 characters. API docs are available at http://127.0.0.1:8000/docs.
 
 ## Enable Groq
 
@@ -33,7 +33,8 @@ The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. Lang
 - **Find near me** asks for browser location after the user clicks. Health Nova uses [H3](https://h3geo.org/docs/quickstart/) to sort up to five category matches within a 7 km straight-line limit. It does not save the exact location.
 - The app checks a [small Bengaluru directory](backend/data/bengaluru_facilities.json) first. Each entry lists the hospital's published sources for emergency and orthopedics services and the source of its map position. These are selected listings and service availability may change.
 - If the Bengaluru directory has no match, [Overpass](https://overpass.private.coffee/) receives the center of a larger H3 cell and returns listings from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Orthopedics and emergency results require relevant map tags. Each nearby result opens directions to that facility. If live lookup fails, the wider Maps search opens below the result.
-- A user can indicate an emergency directly. A limited phrase matcher can also surface an emergency prompt. It does not understand context or negation and can miss emergencies or flag non-urgent messages.
+- A user can indicate an emergency directly. The app checks for a small set of warning phrases first. It asks a follow-up question for some unclear phrases, uncertain cold symptoms, and injuries with unclear movement or weight bearing. This limited rule set can still miss warning signs. The response explains the reason for its next step.
+- Guests can use the care flow and the built-in Bengaluru directory. Signing in enables the optional Groq card ordering and the wider Overpass directory lookup.
 - The emergency prompt directs users to call local emergency services first. An optional Maps search helps users look up an emergency department if the dispatcher advises travel. See [NHS emergency guidance](https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/).
 - The self-care route covers selected mild adult cold symptoms and uses [NHS common cold guidance](https://www.nhs.uk/conditions/common-cold/). For medicines, the app directs the user to a pharmacist. Prescriptions require a qualified clinician.
 - Bone and joint concerns can open an orthopedics search. Possible fractures or concerning injury signs prompt urgent assessment, based on [NHS injury guidance](https://www.nhs.uk/conditions/sprains-and-strains/).

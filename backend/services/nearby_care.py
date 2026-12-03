@@ -43,7 +43,7 @@ class Facility(BaseModel):
 class NearbyResponse(BaseModel):
     radius_km: int = DISTANCE_LIMIT_KM
     facilities: list[Facility]
-    directory: Literal["bengaluru", "openstreetmap"] = "openstreetmap"
+    directory: Literal["bengaluru", "openstreetmap", "local_only"] = "openstreetmap"
 
 
 class FacilityRecord(TypedDict):
@@ -159,7 +159,7 @@ def match_facility(tags: dict, kind: CareKind) -> FacilityKind | None:
     return None
 
 
-def find_nearby(search: NearbyRequest) -> NearbyResponse:
+def find_nearby(search: NearbyRequest, *, allow_external: bool = True) -> NearbyResponse:
     try:
         import h3
     except ModuleNotFoundError as exc:
@@ -171,6 +171,8 @@ def find_nearby(search: NearbyRequest) -> NearbyResponse:
     facilities = rank_facilities(local_records(search.kind), location, neighbors, search.kind)
     if facilities:
         return NearbyResponse(facilities=facilities, directory="bengaluru")
+    if not allow_external:
+        return NearbyResponse(facilities=[], directory="local_only")
 
     area = h3.latlng_to_cell(*location, AREA_RESOLUTION)
     rows = fetch_facilities(area, search.kind, int(time.monotonic()) // CACHE_SECONDS)

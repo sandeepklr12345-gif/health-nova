@@ -98,17 +98,17 @@ def session(request: Request, response: Response):
 @app.post("/chat")
 def chat(intake: SymptomIntake, request: Request, response: Response) -> IntakeResponse:
     require_same_origin(request)
-    accounts.session_email(request.cookies.get(accounts.COOKIE))
+    email = accounts.current_email(request.cookies.get(accounts.COOKIE))
     response.headers["Cache-Control"] = "no-store"
-    return recommend(intake)
+    return recommend(intake, allow_remote=email is not None)
 
 
 @app.post("/care/nearby")
 def nearby_care(search: NearbyRequest, request: Request, response: Response) -> NearbyResponse:
     require_same_origin(request)
-    accounts.session_email(request.cookies.get(accounts.COOKIE))
+    email = accounts.current_email(request.cookies.get(accounts.COOKIE))
     response.headers["Cache-Control"] = "no-store"
     try:
-        return find_nearby(search)
+        return find_nearby(search, allow_external=email is not None)
     except NearbyUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc

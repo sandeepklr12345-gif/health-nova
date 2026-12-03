@@ -1,0 +1,10 @@
+{
+  "scope": "Synthetic regression scenarios, no clinical validation",
+  "total": 32,
+  "passed": 32,
+  "emergency_cases": 13,
+  "emergency_recall": 1.0,
+  "missed_emergencies": 0,
+  "under_triage": 0,
+  "failures": []
+}
