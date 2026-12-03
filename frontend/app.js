@@ -58,6 +58,18 @@ function showMedicineInformation(reply) {
       ? "Showing source-backed local options. AI ordering was not used for this response." : "";
 }
 
+function careDiscovery(reply) {
+  const optional = reply.status === "self_care" || reply.status === "summary";
+  return {
+    kind: reply.care_kind || (optional ? "hospital" : undefined),
+    query: reply.status === "urgent" ? "hospital emergency department"
+      : reply.maps_query || (optional ? "medical clinic" : ""),
+    label: reply.status === "urgent" ? "Emergency departments"
+      : reply.care_label || "Nearby clinics",
+    optional: optional && !reply.care_kind,
+  };
+}
+
 const account = document.querySelector("#account-form");
 account?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -162,7 +174,10 @@ if (intake) {
       const urgent = reply.status === "urgent";
       result.classList.toggle("urgent", urgent);
       document.querySelector("#emergency-map").hidden = !urgent;
-      nearby.reset(reply.care_kind);
+      const discovery = careDiscovery(reply);
+      nearby.reset(discovery.kind);
+      document.querySelector("#location-panel").hidden = !discovery.kind && !discovery.query;
+      document.querySelector("#optional-care-note").hidden = !discovery.optional;
       document.querySelector("#result-title").textContent = resultTitles[reply.status];
       document.querySelector("#result-reply").textContent = reply.reply;
       resultReason.textContent = reply.reason ? "Why this next step: " + reply.reason : "";
@@ -176,10 +191,11 @@ if (intake) {
       recommendations.replaceChildren(...cards);
       recommendations.hidden = cards.length === 0;
       showMedicineInformation(reply);
-      mapsQuery = urgent ? "hospital emergency department" : reply.maps_query || "";
+      document.querySelector("#home-information").hidden = cards.length === 0;
+      document.querySelector("#recommendation-grid").hidden = cards.length === 0 && !reply.medicine_note;
+      mapsQuery = discovery.query;
       maps.hidden = !mapsQuery;
-      mapsLink.textContent = urgent ? "Emergency departments on Google Maps"
-        : (reply.care_label ? reply.care_label + " on Google Maps" : "");
+      mapsLink.textContent = discovery.label + " on Google Maps";
       updateMapsLink();
       document.querySelector("#result-limitation").textContent = reply.limitation;
       const summary = document.querySelector("#result-summary");

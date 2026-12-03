@@ -63,3 +63,40 @@ button:disabled, fieldset:disabled { opacity: .65; }
 #result-maps summary { cursor: pointer; color: #075b51; font-weight: 650; }
 footer { width: min(740px, calc(100% - 2rem)); margin: 0 auto 2rem; font-size: .875rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* A wider results workspace; account pages retain their compact layout. */
+.care-page .shell, .care-page footer { width: min(1080px, calc(100% - 2rem)); }
+.care-page .top { padding-inline: max(1rem, calc((100% - 1080px) / 2)); }
+.care-page #intake-form { max-width: 800px; }
+.care-page #medicine-context-help { margin: 0; font-size: .9rem; color: #405955; }
+.recommendation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.recommendation-panel { padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid #cbded7; border-radius: 16px; min-width: 0; }
+.home-panel { background: #f0f8f4; border-top: 4px solid #28745c; }
+.medicine-panel { background: #f2f6fc; border-color: #d1ddeb; border-top: 4px solid #426a9a; }
+.section-label { display: block; color: #49645e; font-size: .75rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem; }
+.recommendation-panel h3, .location-panel h3 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 .7rem; }
+.panel-intro { color: #405955; margin: 0 0 1rem; }
+.care-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .8rem; }
+.care-list > li { background: #fff; border: 1px solid #d7e4df; border-radius: 10px; padding: 1rem; overflow-wrap: anywhere; }
+.home-panel .care-list > li { border-inline-start: 3px solid #28745c; }
+.medicine-panel .care-list > li { border-color: #d1ddeb; }
+.medicine-panel .care-list p { margin: .7rem 0; }
+.source-note { font-size: .8rem; color: #49645e; margin: 1rem 0 0; }
+.info-badge { display: inline-block; font-size: .75rem; font-weight: 650; padding: .3rem .65rem; border: 1px solid #cbdad7; border-radius: 20px; background: #fff; color: #405955; }
+.location-panel { margin-top: 1.5rem; border: 1px solid #cedddb; border-radius: 16px; padding: clamp(1rem, 2.5vw, 1.5rem); background: #fafcfb; color: #162d2d; }
+.location-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.location-panel #location-note { font-size: .875rem; color: #405955; }
+.location-panel .nearby-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; list-style: none; padding: 0; }
+.location-panel .nearby-results li { border: 1px solid #cedddb; border-radius: 10px; background: #fff; padding: 1rem; overflow-wrap: anywhere; }
+.location-panel .nearby-results li strong { display: block; margin-bottom: .5rem; }
+.location-panel .nearby-results li a { display: inline-block; padding-block: .25rem; }
+.location-panel #result-maps { border-top: 1px solid #cedddb; padding-top: 1rem; margin-top: 1rem; }
+.location-panel #result-maps[open] label { display: block; margin-top: 1rem; }
+.location-panel #maps-locality { max-width: 420px; }
+.care-page button, .care-page .button { min-height: 44px; }
+@media (max-width: 700px) {
+  .recommendation-grid, .location-panel .nearby-results { grid-template-columns: 1fr; }
+  .care-page .shell { margin-top: 1rem; }
+  .location-heading { align-items: flex-start; }
+  .care-page .button, .care-page #find-nearby { max-width: 100%; overflow-wrap: anywhere; }
+}

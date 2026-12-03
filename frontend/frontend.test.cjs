@@ -114,3 +114,20 @@ test('medicine information is rendered as text and cleared on emergency result',
   assert.equal(nodes.get('#medicine-cards').children.length, 0);
   assert.equal(nodes.get('#recommendation-source').hidden, true);
 });
+
+test('care discovery adds optional clinics without overriding urgent or specialist routes', () => {
+  const context = vm.createContext({document: {querySelector() { return null; }}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8'), context);
+  const optional = context.careDiscovery({status: 'self_care'});
+  assert.equal(optional.kind, 'hospital');
+  assert.equal(optional.query, 'medical clinic');
+  assert.equal(optional.optional, true);
+  const urgent = context.careDiscovery({status: 'urgent', care_kind: 'emergency'});
+  assert.equal(urgent.kind, 'emergency');
+  assert.equal(urgent.query, 'hospital emergency department');
+  assert.equal(urgent.optional, false);
+  const specialist = context.careDiscovery({status: 'seek_care', care_kind: 'orthopedics', maps_query: 'orthopedic clinic'});
+  assert.equal(specialist.kind, 'orthopedics');
+  assert.equal(specialist.query, 'orthopedic clinic');
+  assert.equal(context.careDiscovery({status: 'needs_clarification'}).kind, undefined);
+});

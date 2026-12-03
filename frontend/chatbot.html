@@ -6,7 +6,7 @@
   <title>Symptom intake | Health Nova</title>
   <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body>
+<body class="care-page">
 <header class="top"><a class="brand" href="/">Health Nova</a><nav aria-label="Account"><a id="guest-login" href="/login.html">Log in</a><button id="logout" type="button" class="secondary" hidden>Log out</button></nav></header>
 <main class="shell">
   <aside class="warning">If you think this is a medical emergency, call your local emergency services immediately.</aside>
@@ -57,15 +57,30 @@
     <div id="emergency-map" hidden>
       <p>If the dispatcher advises you to travel, you can look up a nearby emergency department. Follow their instructions.</p>
     </div>
-    <ul id="result-recommendations" hidden></ul>
-    <p id="recommendation-source" hidden></p>
-    <section id="medicine-information" hidden>
-      <h3>Nonprescription medicine information</h3>
-      <p id="medicine-note"></p>
-      <ul id="medicine-cards"></ul>
-    </section>
-    <section id="nearby-care" hidden>
-      <h3>Nearby care</h3>
+    <div class="recommendation-grid" id="recommendation-grid" hidden>
+      <section class="recommendation-panel home-panel" id="home-information" aria-labelledby="home-title">
+        <span class="section-label">01 / At home</span>
+        <h3 id="home-title">Home recommendations</h3>
+        <p class="panel-intro">Simple care options for the symptoms you described.</p>
+        <ul id="result-recommendations" class="care-list" hidden></ul>
+        <p id="recommendation-source" class="source-note" hidden></p>
+      </section>
+      <section class="recommendation-panel medicine-panel" id="medicine-information" aria-labelledby="medicine-title" hidden>
+        <span class="section-label">02 / Pharmacy</span>
+        <h3 id="medicine-title">Tablets &amp; medicine information</h3>
+        <span class="info-badge">Pharmacist review</span>
+        <p id="medicine-note"></p>
+        <ul id="medicine-cards" class="care-list"></ul>
+        <p class="source-note">Prescriptions must come from a clinician.</p>
+      </section>
+    </div>
+    <div class="location-panel" id="location-panel" hidden>
+    <div class="location-heading">
+      <div><span class="section-label">Nearby care</span><h3>Clinics &amp; hospital locations</h3></div>
+      <span class="info-badge">Location shared only on request</span>
+    </div>
+    <p id="optional-care-note" class="panel-intro" hidden>Want to speak to a professional? Explore nearby hospitals or use Google Maps to look for clinics. This is an optional search.</p>
+    <section id="nearby-care" aria-label="Find nearby facilities" hidden>
       <p id="location-note">Health Nova uses your location to sort nearby places. If you are signed in and the built-in directory has no matches, Overpass receives an approximate area.</p>
       <label id="road-eta-option" class="checkbox" hidden>
         <input id="road-eta" type="checkbox"> Ask Google Maps for driving estimates using my exact location.
@@ -83,6 +98,7 @@
       <p id="maps-note">Google Maps receives the care category and any area you enter when you open the search.</p>
       <a id="maps-link" class="button" target="_blank" rel="noopener noreferrer"></a>
     </details>
+    </div>
     <p class="summary" id="result-summary" hidden></p>
     <p id="result-limitation"></p>
     <a id="result-source" hidden>Read the NHS guidance</a>
