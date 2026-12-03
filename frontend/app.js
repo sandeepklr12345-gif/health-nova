@@ -28,7 +28,7 @@ account?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = account.querySelector("button");
   button.disabled = true;
-  notice.textContent = "Please wait…";
+  notice.textContent = "Please wait.";
   try {
     const mode = account.dataset.mode;
     await request("/" + mode, Object.fromEntries(new FormData(account)));
@@ -82,7 +82,7 @@ if (intake) {
   intake.addEventListener("submit", async (event) => {
     event.preventDefault();
     result.hidden = true;
-    notice.textContent = "Preparing your summary…";
+    notice.textContent = "Preparing your summary.";
     button.disabled = true;
     try {
       const inputs = new FormData(intake);
@@ -91,6 +91,7 @@ if (intake) {
       const reply = await request("/chat", data);
       const urgent = reply.status === "urgent";
       result.classList.toggle("urgent", urgent);
+      document.querySelector("#emergency-map").hidden = !urgent;
       document.querySelector("#result-title").textContent = resultTitles[reply.status];
       document.querySelector("#result-reply").textContent = reply.reply;
       const cards = (reply.recommendations || []).map((text) => {
