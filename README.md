@@ -57,8 +57,13 @@ Set `GOOGLE_ROUTES_API_KEY` in the Uvicorn terminal only if you have enabled the
 
 ```powershell
 python -m backend.evaluate_care --strict
-python -m unittest backend.test_care_flow backend.test_nearby_care
+python -m unittest discover -s backend -t . -v
+node --test frontend/frontend.test.cjs
 ```
+
+The HTTP tests use a temporary account database. External provider responses and browser location are mocked; the tests do not transmit locations or require API keys. Node.js is needed only for the frontend checks. See [the reevaluation report](docs/REEVALUATION.md) for results and remaining verification limits.
+
+If an existing `.venv` or `venv` reports "No Python at" a different user's path, it was copied from another machine and must be recreated locally. For this workspace, the installed `python` passed the application checks and can run `python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000`. For a fresh installation, create a new environment and install the requirements using the setup commands above.
 
 See the [three-phase plan](docs/THREE_PHASE_PLAN.md), [baseline](docs/CARE_BASELINE.json), and [Phase 2 report](docs/CARE_PHASE_2.json). The synthetic scenarios and mocked route responses are engineering checks.
 

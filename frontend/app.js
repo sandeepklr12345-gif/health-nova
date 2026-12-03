@@ -1,22 +1,28 @@
 const notice = document.querySelector("#notice");
 
 async function request(path, data) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
   const options = data === undefined ? {} : {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify(data),
   };
-  const response = await fetch(path, options);
-  if (response.status === 204) return null;
-  const payload = await response.json();
-  if (!response.ok) {
-    const message = typeof payload.detail === "string"
-      ? payload.detail : "Check the form fields and try again.";
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
+  try {
+    const response = await fetch(path, {...options, signal: controller.signal});
+    if (response.status === 204) return null;
+    const payload = await response.json();
+    if (!response.ok) {
+      const message = typeof payload.detail === "string"
+        ? payload.detail : "Check the form fields and try again.";
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
+    }
+    return payload;
+  } finally {
+    clearTimeout(timeout);
   }
-  return payload;
 }
 
 function reportError(error) {

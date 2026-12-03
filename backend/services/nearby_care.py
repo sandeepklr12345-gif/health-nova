@@ -133,6 +133,8 @@ def fetch_facilities(area_cell: str, kind: CareKind, time_bucket: int) -> tuple[
         )
         response.raise_for_status()
         payload = response.json()
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid facility response")
         elements = payload["elements"]
         if payload.get("remark") or not isinstance(elements, list):
             raise ValueError("Incomplete facility response")

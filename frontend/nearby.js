@@ -53,9 +53,7 @@ function nearbyFinder(root, request) {
       const link = document.createElement("a");
       const url = new URL("https://www.google.com/maps/dir/");
       url.searchParams.set("api", "1");
-      url.searchParams.set("destination", facility.address
-        ? facility.name + ", " + facility.address
-        : facility.latitude + "," + facility.longitude);
+      url.searchParams.set("destination", facility.latitude + "," + facility.longitude);
       name.textContent = facility.name;
       details.textContent = facility.kind + " � " + facility.distance_km.toFixed(2) + " km straight line";
       link.href = url.href;
@@ -125,6 +123,7 @@ function nearbyFinder(root, request) {
     if (!kind) return;
     if (!navigator.geolocation) {
       notice.textContent = "Location is unavailable in this browser. Try the wider Google Maps search below.";
+      widerSearch.open = true;
       return;
     }
 
@@ -144,6 +143,7 @@ function nearbyFinder(root, request) {
     } catch {
       if (current === revision) {
         notice.textContent = "Location was unavailable or blocked. Try the wider Google Maps search below.";
+        widerSearch.open = true;
         findButton.disabled = false;
       }
       return;
