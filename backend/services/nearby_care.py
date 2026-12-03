@@ -1,16 +1,18 @@
 """Find nearby care using H3 and public OpenStreetMap facility tags."""
 
 from functools import lru_cache
+from pathlib import Path
 import time
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 import httpx
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, HttpUrl, TypeAdapter
 
 from .symptom_intake import CareKind
 
 
 OVERPASS_URL = "https://overpass.private.coffee/api/interpreter"
+LOCAL_DIRECTORY = Path(__file__).resolve().parents[1] / "data" / "bengaluru_facilities.json"
 AREA_RESOLUTION = 7
 SEARCH_RESOLUTION = 8
 NEIGHBOR_RINGS = 10
@@ -34,44 +36,83 @@ class Facility(BaseModel):
     latitude: float
     longitude: float
     distance_km: float
+    address: str | None = None
+    info_url: HttpUrl | None = None
 
 
 class NearbyResponse(BaseModel):
     radius_km: int = DISTANCE_LIMIT_KM
     facilities: list[Facility]
+    directory: Literal["bengaluru", "openstreetmap"] = "openstreetmap"
 
 
 class FacilityRecord(TypedDict):
     name: str
     tags: dict
     coords: tuple[float, float]
+    address: NotRequired[str]
+    info_url: NotRequired[HttpUrl]
+
+
+class LocalFacility(BaseModel):
+    name: str
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    address: str
+    emergency_url: HttpUrl
+    orthopedics_url: HttpUrl
+    location_source_url: HttpUrl
+
+
+@lru_cache(maxsize=1)
+def local_directory() -> tuple[LocalFacility, ...]:
+    return tuple(TypeAdapter(list[LocalFacility]).validate_json(LOCAL_DIRECTORY.read_bytes()))
+
+
+def local_records(kind: CareKind) -> list[FacilityRecord]:
+    return [
+        {
+            "name": site.name,
+            "tags": {"amenity": "hospital", "emergency": "yes", "healthcare:speciality": "orthopaedics"},
+            "coords": (site.latitude, site.longitude),
+            "address": site.address,
+            "info_url": site.emergency_url if kind == "emergency" else site.orthopedics_url,
+        }
+        for site in local_directory()
+    ]
 
 
 class NearbyUnavailable(RuntimeError):
     pass
 
 
-def make_query(latitude: float, longitude: float) -> str:
+def make_query(latitude: float, longitude: float, kind: CareKind) -> str:
     around = f"(around:{LOOKUP_RADIUS_METERS},{latitude:.5f},{longitude:.5f})"
-    return (
-        "[out:json][timeout:8];("
-        f'nwr["amenity"="hospital"]{around};'
-        f'nwr["healthcare"~"^(hospital|emergency_ward)$"]{around};'
-        f'nwr["healthcare:speciality"~"orthop(a)?ed|(^|;)emergency(;|$)",i]{around};'
-        ");out center;"
-    )
+    if kind == "emergency":
+        selectors = (
+            '["amenity"="hospital"]["emergency"="yes"]',
+            '["healthcare"="hospital"]["emergency"="yes"]',
+            '["healthcare"="emergency_ward"]',
+            '["healthcare:speciality"~"(^|;)emergency(;|$)",i]',
+        )
+    elif kind in {"orthopedics", "orthopedics_hospital"}:
+        selectors = ('["healthcare:speciality"~"orthop(a)?ed",i]',)
+    else:
+        selectors = ('["amenity"="hospital"]', '["healthcare"="hospital"]')
+    statements = "".join(f"nwr{selector}{around};" for selector in selectors)
+    return f"[out:json][timeout:5];({statements});out center;"
 
 
 @lru_cache(maxsize=128)
-def fetch_facilities(area_cell: str, time_bucket: int) -> tuple[FacilityRecord, ...]:
+def fetch_facilities(area_cell: str, kind: CareKind, time_bucket: int) -> tuple[FacilityRecord, ...]:
     import h3
 
     try:
         response = httpx.post(
             OVERPASS_URL,
-            data={"data": make_query(*h3.cell_to_latlng(area_cell))},
+            data={"data": make_query(*h3.cell_to_latlng(area_cell), kind)},
             headers={"User-Agent": "HealthNova/1.0 (nearby care demo)"},
-            timeout=11.0,
+            timeout=httpx.Timeout(7.0, connect=3.0),
         )
         response.raise_for_status()
         payload = response.json()
@@ -125,22 +166,38 @@ def find_nearby(search: NearbyRequest) -> NearbyResponse:
         raise NearbyUnavailable("The nearby care finder is not installed on this server.") from exc
 
     location = (search.latitude, search.longitude)
-    area = h3.latlng_to_cell(*location, AREA_RESOLUTION)
     origin = h3.latlng_to_cell(*location, SEARCH_RESOLUTION)
     neighbors = set(h3.grid_disk(origin, NEIGHBOR_RINGS))
-    rows = fetch_facilities(area, int(time.monotonic()) // CACHE_SECONDS)
+    facilities = rank_facilities(local_records(search.kind), location, neighbors, search.kind)
+    if facilities:
+        return NearbyResponse(facilities=facilities, directory="bengaluru")
+
+    area = h3.latlng_to_cell(*location, AREA_RESOLUTION)
+    rows = fetch_facilities(area, search.kind, int(time.monotonic()) // CACHE_SECONDS)
+    return NearbyResponse(facilities=rank_facilities(rows, location, neighbors, search.kind))
+
+
+def rank_facilities(
+    rows: list[FacilityRecord] | tuple[FacilityRecord, ...],
+    location: tuple[float, float],
+    neighbors: set[str],
+    kind: CareKind,
+) -> list[Facility]:
+    import h3
+
     matches = []
     for row in rows:
-        label = match_facility(row["tags"], search.kind)
+        label = match_facility(row["tags"], kind)
         coords = row["coords"]
         if label is None or h3.latlng_to_cell(*coords, SEARCH_RESOLUTION) not in neighbors:
             continue
         distance = h3.great_circle_distance(location, coords, unit="km")
         if distance <= DISTANCE_LIMIT_KM:
-            matches.append((distance, row["name"], label, coords))
+            matches.append((distance, row["name"], label, row))
 
     facilities = []
-    for distance, name, label, coords in sorted(matches):
+    for distance, name, label, row in sorted(matches, key=lambda match: (match[0], match[1])):
+        coords = row["coords"]
         if any(
             item.name.casefold() == name.casefold()
             and h3.great_circle_distance((item.latitude, item.longitude), coords, unit="km") <= 0.15
@@ -150,7 +207,8 @@ def find_nearby(search: NearbyRequest) -> NearbyResponse:
         facilities.append(Facility(
             name=name, kind=label, latitude=coords[0], longitude=coords[1],
             distance_km=round(distance, 2),
+            address=row.get("address"), info_url=row.get("info_url"),
         ))
         if len(facilities) == RESULT_LIMIT:
             break
-    return NearbyResponse(facilities=facilities)
+    return facilities

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "St. Martha's Hospital",
+    "latitude": 12.97092,
+    "longitude": 77.58585,
+    "address": "5 Nrupathunga Road, Bengaluru 560001",
+    "emergency_url": "https://www.stmarthas.in/public/critical-care/24-hour-emergency-casualty-services",
+    "orthopedics_url": "https://www.stmarthas.in/public/speciality/orthopaedics",
+    "location_source_url": "https://www.openstreetmap.org/way/38542913"
+  },
+  {
+    "name": "Manipal Hospital, Old Airport Road",
+    "latitude": 12.9597,
+    "longitude": 77.64922,
+    "address": "98 HAL Old Airport Road, Kodihalli, Bengaluru 560017",
+    "emergency_url": "https://www.manipalhospitals.com/oldairportroad/contact-us/",
+    "orthopedics_url": "https://www.manipalhospitals.com/oldairportroad/specialities/orthopaedics/",
+    "location_source_url": "https://www.findlatitudeandlongitude.com/l/Manipal%2BHospital%2C%2BHAL%2BOld%2BAirport%2BRoad%2C%2BThimmah%2BReddy%2BColony%2C%2BKonena%2BAgrahara%2BWard%2C%2BEast%2BZone%2C%2BBengaluru%2C%2BBangalore%2BEast%2C%2BBengal/9754521/"
+  },
+  {
+    "name": "St. John's Medical College Hospital",
+    "latitude": 12.929472,
+    "longitude": 77.618667,
+    "address": "Sarjapur Road, Koramangala, Bengaluru 560034",
+    "emergency_url": "https://www.stjohns.in/medicalcollege/departments-details/emergency-medicine",
+    "orthopedics_url": "https://www.stjohns.in/medicalcollege/departments-details/orthopaedics",
+    "location_source_url": "https://www.stjohns.in/brigade-meadows/our-story"
+  },
+  {
+    "name": "Bangalore Baptist Hospital",
+    "latitude": 13.034679,
+    "longitude": 77.59104,
+    "address": "Bellary Road, Hebbal, Bengaluru 560024",
+    "emergency_url": "https://bbh.org.in/specialities/emergency-medicine/",
+    "orthopedics_url": "https://bbh.org.in/specialities/orthopaedics/",
+    "location_source_url": "https://www.findlatitudeandlongitude.com/l/Bangalore%2BBaptist%2BHospital%2C%2BBellary%2BRoad%2C%2BHebbal%2C%2BHebbala%2BWard%2C%2BEast%2BZone%2C%2BBengaluru%2C%2BBangalore%2BNorth%2C%2BBangalore%2BUrban%2C%2BKarnatak/8790196/gps-coordinates-converter/"
+  },
+  {
+    "name": "Sakra World Hospital",
+    "latitude": 12.93222,
+    "longitude": 77.68533,
+    "address": "52/2 and 52/3 Devarabeesanahalli, Bengaluru 560103",
+    "emergency_url": "https://sakraworldhospital.com/emergency-service",
+    "orthopedics_url": "https://www.sakraworldhospital.com/doctors-list/speciality/orthopaedics-in-bangalore",
+    "location_source_url": "https://www.openstreetmap.org/way/631580848"
+  },
+  {
+    "name": "SPARSH Hospital, Yeswanthpur",
+    "latitude": 13.0279989,
+    "longitude": 77.5399617,
+    "address": "4/1 Tumkur Road, Yeswanthpur, Bengaluru 560022",
+    "emergency_url": "https://www.sparshhospital.com/hospitals/sparsh-hospital-yeswanthpur/",
+    "orthopedics_url": "https://www.sparshhospital.com/hospitals/sparsh-hospital-yeswanthpur/",
+    "location_source_url": "https://www.dredge-india.com/files/vidal-hosp-list.pdf#page=22"
+  }
+]

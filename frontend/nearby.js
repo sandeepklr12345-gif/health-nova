@@ -4,6 +4,7 @@ function nearbyFinder(root, request) {
   const notice = section.querySelector("#nearby-notice");
   const list = section.querySelector("#nearby-results");
   const attribution = section.querySelector("#nearby-attribution");
+  const widerSearch = root.querySelector("#result-maps");
   const labels = {
     emergency: "Find emergency departments near me",
     orthopedics: "Find orthopedics near me",
@@ -27,6 +28,7 @@ function nearbyFinder(root, request) {
   function showFacilities(data) {
     if (!data.facilities.length) {
       notice.textContent = "No matching facilities were found in the nearby map data. Try the wider Google Maps search below.";
+      widerSearch.open = true;
       attribution.hidden = false;
       return;
     }
@@ -37,7 +39,9 @@ function nearbyFinder(root, request) {
       const link = document.createElement("a");
       const url = new URL("https://www.google.com/maps/dir/");
       url.searchParams.set("api", "1");
-      url.searchParams.set("destination", facility.latitude + "," + facility.longitude);
+      url.searchParams.set("destination", facility.address
+        ? facility.name + ", " + facility.address
+        : facility.latitude + "," + facility.longitude);
       name.textContent = facility.name;
       details.textContent = facility.kind + " � " + facility.distance_km.toFixed(2) + " km straight line";
       link.href = url.href;
@@ -45,10 +49,22 @@ function nearbyFinder(root, request) {
       link.rel = "noopener noreferrer";
       link.textContent = "Directions to " + facility.name;
       entry.append(name, details, link);
+      if (facility.info_url) {
+        const info = document.createElement("p");
+        const source = document.createElement("a");
+        source.href = facility.info_url;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = "Hospital information";
+        info.append(source);
+        entry.append(info);
+      }
       return entry;
     });
     list.replaceChildren(...entries);
-    notice.textContent = "Sorted by distance. Availability and services may change.";
+    notice.textContent = data.directory === "bengaluru"
+      ? "Selected Bengaluru listings, sorted by distance. Check with the hospital about availability."
+      : "Sorted by distance. Availability and services may change.";
     attribution.hidden = false;
   }
 
@@ -87,7 +103,12 @@ function nearbyFinder(root, request) {
     } catch (error) {
       if (current === revision) {
         if (error.status === 401) window.location.replace("/login.html");
-        else notice.textContent = "Nearby listings are temporarily unavailable. Try the wider Google Maps search below.";
+        else {
+          notice.textContent = error.status === 503
+            ? error.message + " Try the Google Maps search below."
+            : "Could not load nearby listings. Try the Google Maps search below.";
+          widerSearch.open = true;
+        }
       }
     } finally {
       if (current === revision) findButton.disabled = false;
