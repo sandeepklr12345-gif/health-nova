@@ -8,10 +8,10 @@ This repository is being prepared for a staged rebuild. The current chat endpoin
 
 ## Project layout
 
-- `backend/` - FastAPI API, preprocessing, model training, and service modules
-- `backend/data/` - symptom and precaution CSVs
-- `backend/model/` - trained symptom classifier
-- `frontend/` - static HTML, JavaScript, and CSS
+- `backend/` — FastAPI API, preprocessing, model training, and service modules
+- `backend/data/` — symptom and precaution CSVs
+- `backend/model/` — trained symptom classifier
+- `frontend/` — static HTML, JavaScript, and CSS
 
 ## Run locally
 
