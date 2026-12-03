@@ -25,6 +25,14 @@ $env:GROQ_API_KEY = Read-Host "Groq API key" -MaskInput
 
 The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. LangGraph runs the routing on the server, and the Groq call receives the same fixed catalogue for each eligible request. Groq can order the cards. The app decides eligibility, retains only approved text, and uses local ordering when the key is missing or the provider fails.
 
+### Home care and medicine information
+
+For mild adult cold-like symptoms, LangGraph first checks the care route, then Groq orders the public home-care and medicine catalogue for signed-in users. The UI identifies whether Groq ordering or local fallback was used. Guest users get the same source-backed content without an external model call. This is constrained LLM assistance, not free-form generated treatment.
+
+Sore-throat home-care options include warm lemon/honey drinks and salt-water gargling. The separate medicine section can show general paracetamol information for an adult sore throat only after the user selects that they are 18 or older and reports none of the listed medicine-safety factors. Unknown details, reported risk factors, or risk mentions in the symptom text withhold named medicine information. This short screen is not a complete medical history or interaction checker: a pharmacist must confirm suitability. The model cannot add medicines, doses, antibiotics, diagnoses or prescriptions. Emergency and worsening-symptom routes bypass this section.
+
+Sources: [NHS common cold](https://www.nhs.uk/conditions/common-cold/) and [NHS paracetamol for adults](https://www.nhs.uk/medicines/paracetamol-for-adults/), consulted 3 December 2026. Raw symptoms and medicine-safety answers remain local and are not sent to Groq.
+
 ## How it works
 
 - FastAPI serves the pages and API from the same origin.

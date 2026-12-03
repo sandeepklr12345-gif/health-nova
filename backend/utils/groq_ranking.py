@@ -2,6 +2,8 @@
 
 import json
 import os
+from dataclasses import dataclass
+from typing import Literal
 
 import httpx
 
@@ -10,11 +12,17 @@ URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_MODEL = "openai/gpt-oss-20b"
 
 
-def rank_cards(cards: dict[str, str]) -> list[str]:
+@dataclass(frozen=True)
+class CardPlan:
+    order: list[str]
+    source: Literal["groq", "local"] = "local"
+
+
+def plan_cards(cards: dict[str, str]) -> CardPlan:
     fallback = list(cards)
     key = os.getenv("GROQ_API_KEY", "").strip()
     if not key:
-        return fallback
+        return CardPlan(fallback)
 
     try:
         response = httpx.post(
@@ -46,7 +54,12 @@ def rank_cards(cards: dict[str, str]) -> list[str]:
             and all(isinstance(item, str) for item in order)
             and set(order) == set(fallback)
         ):
-            return order
+            return CardPlan(order, "groq")
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
         pass
-    return fallback
+    return CardPlan(fallback)
+
+
+def rank_cards(cards: dict[str, str]) -> list[str]:
+    """Compatibility helper for callers that only need the card IDs."""
+    return plan_cards(cards).order

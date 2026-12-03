@@ -25,7 +25,7 @@ class GuestCareTests(unittest.TestCase):
         )
 
     def test_guest_home_care_uses_local_cards(self):
-        with patch("backend.services.care_flow.rank_cards") as remote:
+        with patch("backend.services.care_flow.plan_cards") as remote:
             pending = self.route("Mild runny nose")
             self.assertEqual(pending.follow_up.id, "mild_adult")
             result = self.route("Mild runny nose", answers={"mild_adult": "yes"})

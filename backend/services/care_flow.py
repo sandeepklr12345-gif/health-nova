@@ -6,7 +6,8 @@ from typing import Literal
 from langgraph.graph import END, START, StateGraph
 from typing_extensions import TypedDict
 
-from ..utils.groq_ranking import rank_cards
+from ..utils.groq_ranking import CardPlan, plan_cards
+from .home_care import CATALOGUE, eligible_information
 from .emergency import warning_context
 from .symptom_intake import (
     EMERGENCY_GUIDANCE, FollowUp, IntakeResponse, QuestionId, SymptomIntake,
@@ -18,12 +19,6 @@ COLD_SOURCE = "https://www.nhs.uk/conditions/common-cold/"
 INJURY_SOURCE = "https://www.nhs.uk/conditions/sprains-and-strains/"
 FRACTURE_SOURCE = "https://www.nhs.uk/conditions/broken-leg/"
 THROAT_SOURCE = "https://www.nhs.uk/symptoms/sore-throat/"
-
-COLD_CARDS = {
-    "rest": "Rest and drink water regularly.",
-    "warm_drink": "A warm lemon and honey drink may soothe a sore throat in adults.",
-    "pharmacist": "Ask a pharmacist which nonprescription options are suitable for you.",
-}
 
 COLD_SYMPTOMS = re.compile(
     r"\b(cough|coughing|sore throat|runny nose|blocked nose|stuffy nose|sneezing)\b"
@@ -149,13 +144,15 @@ def choose_route(state: CareState) -> Route:
 
 
 def add_self_care(state: CareState) -> CareState:
-    order = rank_cards(COLD_CARDS) if state.get("allow_remote", True) else list(COLD_CARDS)
-    symptoms = state["intake"].message.casefold()
-    cards = [COLD_CARDS[key] for key in order if key != "warm_drink" or "sore throat" in symptoms]
+    plan = plan_cards(CATALOGUE) if state.get("allow_remote", True) else CardPlan(list(CATALOGUE))
+    cards, medicines, medicine_note = eligible_information(state["intake"], plan.order)
     return {"result": state["result"].model_copy(update={
         "status": "self_care",
         "reply": "Here are general self-care options for the mild symptoms you selected. Contact a healthcare professional if symptoms worsen or you are unsure about home care.",
         "recommendations": cards,
+        "medicine_information": medicines,
+        "medicine_note": medicine_note,
+        "recommendation_source": plan.source,
         "source_url": COLD_SOURCE,
         "reason": "You described mild adult cold-like symptoms within the app's home-care scope.",
     })}

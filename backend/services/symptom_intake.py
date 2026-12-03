@@ -32,12 +32,20 @@ class SymptomIntake(BaseModel):
     changes: str = Field(default="", max_length=250)
     warning_sign: bool = False
     severity: Literal["unsure", "mild_adult", "worsening"] = "unsure"
+    medicine_context: Literal["unknown", "review_needed", "none_reported"] = "unknown"
     answers: dict[QuestionId, Answer] = Field(default_factory=dict)
 
     @field_validator("message", "duration", "changes", mode="before")
     @classmethod
     def trim_text(cls, value):
         return value.strip() if isinstance(value, str) else value
+
+
+class MedicineInformation(BaseModel):
+    title: str
+    information: str
+    caution: str
+    source_url: str
 
 
 class IntakeResponse(BaseModel):
@@ -47,6 +55,9 @@ class IntakeResponse(BaseModel):
     summary: str | None = None
     source_url: str | None = None
     recommendations: list[str] = Field(default_factory=list)
+    medicine_information: list[MedicineInformation] = Field(default_factory=list)
+    medicine_note: str | None = None
+    recommendation_source: Literal["groq", "local"] | None = None
     care_label: str | None = None
     maps_query: str | None = None
     care_kind: CareKind | None = None

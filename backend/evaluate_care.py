@@ -3,7 +3,6 @@
 import argparse
 import json
 from pathlib import Path
-from unittest.mock import patch
 
 from .services.care_flow import recommend
 from .services.symptom_intake import SymptomIntake
@@ -19,20 +18,19 @@ def evaluate():
     missed_emergencies = 0
     under_triage = 0
     emergency_cases = 0
-    with patch("backend.services.care_flow.rank_cards", side_effect=list):
-        for case in cases:
-            expected = case["expected"]
-            result = recommend(SymptomIntake.model_validate(case["intake"]))
-            actual = result.model_dump(include=set(expected))
-            emergency = expected["status"] == "urgent"
-            emergency_cases += int(emergency)
-            missed_emergencies += int(emergency and result.status != "urgent")
-            under_triage += int(
-                (emergency and result.status != "urgent")
-                or (expected["status"] == "seek_care" and result.status in {"summary", "self_care"})
-            )
-            if expected != actual:
-                failures.append({"id": case["id"], "expected": expected, "actual": actual})
+    for case in cases:
+        expected = case["expected"]
+        result = recommend(SymptomIntake.model_validate(case["intake"]), allow_remote=False)
+        actual = result.model_dump(include=set(expected))
+        emergency = expected["status"] == "urgent"
+        emergency_cases += int(emergency)
+        missed_emergencies += int(emergency and result.status != "urgent")
+        under_triage += int(
+            (emergency and result.status != "urgent")
+            or (expected["status"] == "seek_care" and result.status in {"summary", "self_care"})
+        )
+        if expected != actual:
+            failures.append({"id": case["id"], "expected": expected, "actual": actual})
 
     return {
         "scope": "Synthetic regression scenarios, no clinical validation",

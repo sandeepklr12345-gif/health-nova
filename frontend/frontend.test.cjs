@@ -89,3 +89,28 @@ test('API request timeout aborts fetch and clears timer', async () => {
   await assert.rejects(pending, /aborted/);
   assert.equal(cleared, true);
 });
+
+test('medicine information is rendered as text and cleared on emergency result', () => {
+  const nodes = new Map();
+  const context = vm.createContext({document: {
+    querySelector(id) {
+      if (['#notice', '#account-form', '#intake-form'].includes(id)) return null;
+      if (!nodes.has(id)) nodes.set(id, element());
+      return nodes.get(id);
+    },
+    createElement: element,
+  }});
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8'), context);
+  context.showMedicineInformation({
+    medicine_note: 'Ask a pharmacist', recommendation_source: 'groq',
+    medicine_information: [{title: '<script>untrusted</script>', information: 'Information',
+      caution: 'Caution', source_url: 'https://www.nhs.uk/'}],
+  });
+  assert.equal(nodes.get('#medicine-information').hidden, false);
+  assert.equal(nodes.get('#medicine-cards').children[0].children[0].textContent, '<script>untrusted</script>');
+  assert.match(nodes.get('#recommendation-source').textContent, /Groq/);
+  context.showMedicineInformation({status: 'urgent'});
+  assert.equal(nodes.get('#medicine-information').hidden, true);
+  assert.equal(nodes.get('#medicine-cards').children.length, 0);
+  assert.equal(nodes.get('#recommendation-source').hidden, true);
+});

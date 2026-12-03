@@ -29,6 +29,35 @@ function reportError(error) {
   notice.textContent = error.status ? error.message : "Could not reach Health Nova. Try again.";
 }
 
+function showMedicineInformation(reply) {
+  const section = document.querySelector("#medicine-information");
+  section.hidden = !reply.medicine_note;
+  document.querySelector("#medicine-note").textContent = reply.medicine_note || "";
+  const cards = (reply.medicine_information || []).map((medicine) => {
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = medicine.title;
+    const description = document.createElement("p");
+    description.textContent = medicine.information;
+    const caution = document.createElement("p");
+    caution.textContent = medicine.caution;
+    const source = document.createElement("a");
+    source.href = medicine.source_url;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "Read the medicine guidance";
+    item.append(title, description, caution, source);
+    return item;
+  });
+  document.querySelector("#medicine-cards").replaceChildren(...cards);
+  const source = document.querySelector("#recommendation-source");
+  source.hidden = !reply.recommendation_source;
+  source.textContent = reply.recommendation_source === "groq"
+    ? "Groq assisted the ordering of source-backed options. Suitability checks are applied locally."
+    : reply.recommendation_source === "local"
+      ? "Showing source-backed local options. AI ordering was not used for this response." : "";
+}
+
 const account = document.querySelector("#account-form");
 account?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -146,6 +175,7 @@ if (intake) {
       });
       recommendations.replaceChildren(...cards);
       recommendations.hidden = cards.length === 0;
+      showMedicineInformation(reply);
       mapsQuery = urgent ? "hospital emergency department" : reply.maps_query || "";
       maps.hidden = !mapsQuery;
       mapsLink.textContent = urgent ? "Emergency departments on Google Maps"
