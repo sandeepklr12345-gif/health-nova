@@ -17,7 +17,7 @@ def load_symptom_data(path=None):
     df = pd.read_csv(path)
     
     # Normalize text
-    df = df.applymap(lambda x: str(x).strip().lower() if isinstance(x, str) else x)
+    df = df.map(lambda x: str(x).strip().lower() if isinstance(x, str) else x)
     
     # Combine all symptom columns into a single string
     symptom_cols = df.columns.drop("Disease")
@@ -33,7 +33,7 @@ def load_precaution_data(path=None):
     """
     if path is None:
         # Updated CSV file name
-        path = os.path.join(os.path.dirname(__file__), "data", "Disease_Precautions.csv")
+        path = os.path.join(os.path.dirname(__file__), "data", "Disease_precautions.csv")
     
     if not os.path.exists(path):
         raise FileNotFoundError(f"Precautions CSV file not found: {path}")
@@ -41,7 +41,7 @@ def load_precaution_data(path=None):
     df = pd.read_csv(path)
     
     # Normalize text
-    df = df.applymap(lambda x: str(x).strip().capitalize() if isinstance(x, str) else x)
+    df = df.map(lambda x: str(x).strip().capitalize() if isinstance(x, str) else x)
     
     return df.set_index("Disease").to_dict(orient="index")
 
@@ -61,3 +61,4 @@ if __name__ == "__main__":
         print(list(precautions.items())[:3])  # show first 3 entries
     except Exception as e:
         print("❌ Error loading precautions CSV:", e)
+

@@ -1,73 +1,101 @@
-import os
-import joblib
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from contextlib import asynccontextmanager
+from pathlib import Path
 
-# Initialize app
-app = FastAPI(title="AI Health Assistant API")
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-# Enable CORS (so frontend can talk to backend)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+from . import accounts
+from .accounts import Credentials, Signup
+from .services.symptom_intake import IntakeResponse, SymptomIntake, summarize
 
-# ---------------------------
-# Load ML model (chatbot part)
-# ---------------------------
-MODEL_PATH = os.path.join(os.path.dirname(__file__), "model", "symptom_classifier.pkl")
-pipeline = None
-if os.path.exists(MODEL_PATH):
-    pipeline = joblib.load(MODEL_PATH)
 
-class ChatRequest(BaseModel):
-    message: str
+FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 
-@app.get("/")
-async def root():
-    return {"message": "AI Health Assistant Backend is running!"}
 
-@app.post("/chat")
-async def chat(req: ChatRequest):
-    user_message = req.message
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    accounts.initialize()
+    yield
 
-    if pipeline:
-        try:
-            prediction = pipeline.predict([user_message])[0]
-            reply = f"Our system thinks you may have: {prediction}"
-        except Exception as e:
-            reply = f"⚠️ Error during prediction: {str(e)}"
-    else:
-        reply = "⚠️ Model not loaded. Please train or place model file in backend/model/."
 
-    return {"reply": reply}
+app = FastAPI(title="Health Nova", lifespan=lifespan)
+app.mount("/assets", StaticFiles(directory=FRONTEND), name="assets")
 
-# ---------------------------
-# Signup & Login (auth part)
-# ---------------------------
-users = {}  # fake in-memory store, replace with DB later
 
-class SignupRequest(BaseModel):
-    email: str
-    password: str
+@app.exception_handler(RequestValidationError)
+def invalid_request(request: Request, exc: RequestValidationError):
+    errors = [
+        {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
-class LoginRequest(BaseModel):
-    email: str
-    password: str
 
-@app.post("/signup")
-def signup(request: SignupRequest):
-    if request.email in users:
-        raise HTTPException(status_code=400, detail="User already exists")
-    users[request.email] = request.password
-    return {"message": "Signup successful"}
+def require_same_origin(request: Request):
+    origin = request.headers.get("origin")
+    if origin and origin != str(request.base_url).rstrip("/"):
+        raise HTTPException(403, "Request origin is not allowed.")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(FRONTEND / "index.html")
+
+
+@app.get("/{page}.html", include_in_schema=False)
+def page_view(page: str):
+    if page not in {"index", "login", "signup", "chatbot"}:
+        raise HTTPException(404)
+    return FileResponse(FRONTEND / f"{page}.html")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/signup", status_code=201)
+def signup(details: Signup, request: Request):
+    require_same_origin(request)
+    accounts.create_user(details)
+    return {"message": "Account created."}
+
 
 @app.post("/login")
-def login(request: LoginRequest):
-    if request.email not in users or users[request.email] != request.password:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    return {"message": "Login successful"}
+def login(details: Credentials, request: Request, response: Response):
+    require_same_origin(request)
+    token = accounts.create_session(details, request.cookies.get(accounts.COOKIE))
+    response.set_cookie(
+        accounts.COOKIE, token, max_age=accounts.SESSION_SECONDS, httponly=True,
+        secure=request.url.scheme == "https", samesite="lax",
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return {"message": "Logged in."}
+
+
+@app.post("/logout", status_code=204)
+def logout(request: Request):
+    require_same_origin(request)
+    accounts.revoke_session(request.cookies.get(accounts.COOKIE))
+    response = Response(status_code=204)
+    response.delete_cookie(
+        accounts.COOKIE, httponly=True, secure=request.url.scheme == "https", samesite="lax"
+    )
+    return response
+
+
+@app.get("/session")
+def session(request: Request, response: Response):
+    email = accounts.session_email(request.cookies.get(accounts.COOKIE))
+    response.headers["Cache-Control"] = "no-store"
+    return {"email": email}
+
+
+@app.post("/chat")
+def chat(intake: SymptomIntake, request: Request, response: Response) -> IntakeResponse:
+    require_same_origin(request)
+    accounts.session_email(request.cookies.get(accounts.COOKIE))
+    response.headers["Cache-Control"] = "no-store"
+    return summarize(intake)

@@ -45,3 +45,7 @@ Build an educational symptom-triage prototype. It can organize symptom informati
 ## Plan review notes
 
 The initial idea was to connect every existing module and polish the UI. That was reordered because model confidence and emergency behavior are safety-critical, while an LLM is optional and could increase risk. Authentication comes after the core response contract so we do not build a polished account flow around unsafe outputs. Model evaluation is a gate before predictions are presented as useful. Each phase has an observable acceptance criterion to prevent “feature complete” from meaning only “the server starts.”
+
+## Scope after the dataset review
+
+The first release delivers structured symptom summaries, emergency guidance, and local accounts. The dataset contains 4,920 rows and only 304 distinct symptom sets. Cross-validation on the deduplicated data measures this corpus. The features still resemble one another across folds and differ from the natural-language reports a user would type. The model, precautions CSV, translator, and LLM adapter remain separate from the release. Any future personal health guidance needs appropriate evaluation and review. See [MODEL_EVALUATION.json](MODEL_EVALUATION.json) for the measured results.

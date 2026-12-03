@@ -3,10 +3,13 @@ import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
-from preprocess import load_symptom_data
+if __package__:
+    from .preprocess import load_symptom_data
+else:
+    from preprocess import load_symptom_data
 
 def train_model():
-    df = load_symptom_data()  # automatically uses backend/data/symptoms.csv
+    df = load_symptom_data()
     X = df["all_symptoms"]
     y = df["Disease"]
 
@@ -26,3 +29,4 @@ def train_model():
 
 if __name__ == "__main__":
     train_model()
+

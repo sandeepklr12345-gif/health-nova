@@ -1,32 +1,98 @@
-const chatContainer = document.getElementById("chat-container");
-const chatInput = document.getElementById("chat-input");
-const sendBtn = document.getElementById("send-btn");
+const notice = document.querySelector("#notice");
 
-function appendMessage(text, isUser = false) {
-  const el = document.createElement("div");
-  el.className = isUser ? "text-right text-blue-600" : "text-left text-gray-700";
-  el.innerText = text;
-  chatContainer.appendChild(el);
-  chatContainer.scrollTop = chatContainer.scrollHeight;
+async function request(path, data) {
+  const options = data === undefined ? {} : {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data),
+  };
+  const response = await fetch(path, options);
+  if (response.status === 204) return null;
+  const payload = await response.json();
+  if (!response.ok) {
+    const message = typeof payload.detail === "string"
+      ? payload.detail : "Check the form fields and try again.";
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
 }
 
-sendBtn.addEventListener("click", async () => {
-  const message = chatInput.value.trim();
-  if (!message) return;
+function reportError(error) {
+  notice.textContent = error.status ? error.message : "Could not reach Health Nova. Try again.";
+}
 
-  appendMessage("You: " + message, true);
-  chatInput.value = "";
-
+const account = document.querySelector("#account-form");
+account?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = account.querySelector("button");
+  button.disabled = true;
+  notice.textContent = "Please wait…";
   try {
-    const response = await fetch("http://127.0.0.1:8000/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message })
-    });
-
-    const data = await response.json();
-    appendMessage("Bot: " + data.reply);
-  } catch (err) {
-    appendMessage("⚠️ Error connecting to backend");
+    const mode = account.dataset.mode;
+    await request("/" + mode, Object.fromEntries(new FormData(account)));
+    window.location.assign(mode === "signup" ? "/login.html" : "/chatbot.html");
+  } catch (error) {
+    reportError(error);
+  } finally {
+    button.disabled = false;
   }
 });
+
+const intake = document.querySelector("#intake-form");
+if (intake) {
+  const fields = intake.querySelector("fieldset");
+  const logout = document.querySelector("#logout");
+  const result = document.querySelector("#result");
+  const button = intake.querySelector("button");
+  request("/session").then(() => {
+    fields.disabled = false;
+    logout.disabled = false;
+  }).catch((error) => {
+    if (error.status === 401) window.location.replace("/login.html");
+    else reportError(error);
+  });
+
+  intake.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    result.hidden = true;
+    notice.textContent = "Preparing your summary…";
+    button.disabled = true;
+    try {
+      const inputs = new FormData(intake);
+      const data = Object.fromEntries(inputs);
+      data.warning_sign = inputs.has("warning_sign");
+      const reply = await request("/chat", data);
+      const urgent = reply.status === "urgent";
+      result.classList.toggle("urgent", urgent);
+      document.querySelector("#result-title").textContent = urgent ? "Get emergency help" : "Your symptom summary";
+      document.querySelector("#result-reply").textContent = reply.reply;
+      document.querySelector("#result-limitation").textContent = reply.limitation;
+      const summary = document.querySelector("#result-summary");
+      summary.textContent = reply.summary || "";
+      summary.hidden = !reply.summary;
+      const source = document.querySelector("#result-source");
+      source.hidden = !reply.source_url;
+      if (reply.source_url) source.href = reply.source_url;
+      result.hidden = false;
+      notice.textContent = "";
+    } catch (error) {
+      if (error.status === 401) window.location.replace("/login.html");
+      else reportError(error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  logout.addEventListener("click", async () => {
+    logout.disabled = true;
+    try {
+      await request("/logout", {});
+      window.location.replace("/");
+    } catch (error) {
+      reportError(error);
+      logout.disabled = false;
+    }
+  });
+}

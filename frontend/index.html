@@ -1,19 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome - AI Health Assistant</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Symptom summary | Health Nova</title>
+  <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body class="bg-gradient-to-r from-teal-100 to-blue-100 min-h-screen flex items-center justify-center">
-  <div class="text-center space-y-8">
-    <h1 class="text-5xl font-extrabold text-teal-800">Welcome to AI Health Assistant</h1>
-    <p class="text-lg text-gray-600">Your personal AI-powered health companion.</p>
-    <button onclick="window.location.href='signup.html'"
-      class="w-full bg-teal-600 text-white font-bold py-4 px-5 rounded-xl hover:bg-teal-700 transition-colors duration-300 shadow-lg">
-      Get Started
-    </button>
-  </div>
+<body>
+<header class="top"><a class="brand" href="/">Health Nova</a><nav aria-label="Account"><a href="/login.html">Log in</a></nav></header>
+<main class="shell">
+  <aside class="warning">If you think this is a medical emergency, call your local emergency services immediately.</aside>
+  <section class="card hero">
+    <h1>Prepare a symptom summary</h1>
+    <p>Write down what you’re experiencing, when it started, and what has changed. You can share the summary with a healthcare professional.</p>
+    <a class="button" href="/signup.html">Create account</a>
+    <a class="secondary" href="/login.html">Log in</a>
+  </section>
+</main>
+<footer>Educational tool for preparing a symptom summary. It cannot diagnose conditions or rule out emergencies.</footer>
 </body>
 </html>

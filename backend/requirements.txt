@@ -1,12 +1,6 @@
-fastapi
-uvicorn
-pydantic
-python-multipart
-
-scikit-learn
-joblib
-pandas
-numpy
-
-# Optional: if you use translation or emergency modules
-googletrans==4.0.0-rc1
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+pydantic>=2.7,<3
+scikit-learn>=1.5,<2
+joblib>=1.4,<2
+pandas>=2.2,<3
