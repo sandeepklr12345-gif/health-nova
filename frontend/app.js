@@ -50,6 +50,7 @@ if (intake) {
   const maps = document.querySelector("#result-maps");
   const mapsLocality = document.querySelector("#maps-locality");
   const mapsLink = document.querySelector("#maps-link");
+  const nearby = nearbyFinder(result, request);
   const resultTitles = {
     urgent: "Get emergency help",
     seek_care: "Find care",
@@ -82,6 +83,8 @@ if (intake) {
   intake.addEventListener("submit", async (event) => {
     event.preventDefault();
     result.hidden = true;
+    nearby.reset();
+    maps.open = false;
     notice.textContent = "Preparing your summary.";
     button.disabled = true;
     try {
@@ -92,6 +95,7 @@ if (intake) {
       const urgent = reply.status === "urgent";
       result.classList.toggle("urgent", urgent);
       document.querySelector("#emergency-map").hidden = !urgent;
+      nearby.reset(reply.care_kind);
       document.querySelector("#result-title").textContent = resultTitles[reply.status];
       document.querySelector("#result-reply").textContent = reply.reply;
       const cards = (reply.recommendations || []).map((text) => {
@@ -101,9 +105,10 @@ if (intake) {
       });
       recommendations.replaceChildren(...cards);
       recommendations.hidden = cards.length === 0;
-      mapsQuery = reply.maps_query || "";
+      mapsQuery = urgent ? "hospital emergency department" : reply.maps_query || "";
       maps.hidden = !mapsQuery;
-      mapsLink.textContent = reply.care_label ? reply.care_label + " on Google Maps" : "";
+      mapsLink.textContent = urgent ? "Emergency departments on Google Maps"
+        : (reply.care_label ? reply.care_label + " on Google Maps" : "");
       updateMapsLink();
       document.querySelector("#result-limitation").textContent = reply.limitation;
       const summary = document.querySelector("#result-summary");

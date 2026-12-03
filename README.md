@@ -29,7 +29,9 @@ The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. Lang
 
 - FastAPI serves the pages and API from the same origin.
 - Accounts and expiring sessions persist in a local SQLite database. Passwords are salted and hashed using scrypt. The session cookie is HTTP-only and is marked Secure when the server sees HTTPS.
-- Symptom text is processed locally for each request and is not saved in the account database or sent to Groq. Maps links open only when clicked and send the care category and optional city or area to Google. Google Maps supplies the listings. Confirm availability directly with the provider.
+- Symptom text is processed locally for each request and is not saved in the account database or sent to Groq. Google Maps opens only when clicked. Wider searches send the care category and optional area, while directions links send the selected facility's coordinates.
+- **Find near me** asks for browser location after the user clicks. Health Nova uses [H3](https://h3geo.org/docs/quickstart/) to group the search into neighboring hexagons and shows up to five category matches within a 7 km straight-line limit, nearest first. The directory receives the center of a larger H3 cell. The exact location is used for ranking and is not saved.
+- Facility listings come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) through [Overpass](https://overpass.private.coffee/). Orthopedics and emergency results require relevant map tags. Map coverage and current service availability vary. Each nearby result opens directions to that facility. The wider Maps search is available if the directory is unavailable or location is blocked.
 - A user can indicate an emergency directly. A limited phrase matcher can also surface an emergency prompt. It does not understand context or negation and can miss emergencies or flag non-urgent messages.
 - The emergency prompt directs users to call local emergency services first. An optional Maps search helps users look up an emergency department if the dispatcher advises travel. See [NHS emergency guidance](https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/).
 - The self-care route covers selected mild adult cold symptoms and uses [NHS common cold guidance](https://www.nhs.uk/conditions/common-cold/). For medicines, the app directs the user to a pharmacist. Prescriptions require a qualified clinician.
@@ -40,7 +42,7 @@ The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. Lang
 | Symptoms | Selection | Expected result |
 | --- | --- | --- |
 | Mild sore throat and runny nose | Mild symptoms in an adult | Home care cards and a pharmacist suggestion |
-| Knee joint pain | I'm unsure | Orthopedics search with optional city |
+| Knee joint pain | I'm unsure | Find orthopedics near me, with a wider Google Maps search available |
 | Twisted my ankle and cannot put weight on it | I'm unsure | Urgent injury assessment and hospital search |
 | Bone is sticking out of my leg | Mild symptoms in an adult | Emergency prompt with a secondary emergency department search |
 
@@ -53,3 +55,5 @@ The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. Lang
 The script evaluates a TF-IDF and Multinomial Naive Bayes pipeline and writes per-class results to [docs/MODEL_EVALUATION.json](docs/MODEL_EVALUATION.json). The classifier remains separate from the user-facing flow. The CSV precautions, translation adapter, and LLM adapter are retained as research materials. The app does not present unreviewed treatment advice or send symptom text to external services.
 
 This setup is for a local demonstration. A public service would need separate work on deployment security, privacy, and clinical review.
+
+If you are updating a running copy for the nearby finder, run `python -m pip install -r backend/requirements.txt` with the Python environment that starts Uvicorn. Restart Uvicorn and refresh the page so the new endpoint is available.

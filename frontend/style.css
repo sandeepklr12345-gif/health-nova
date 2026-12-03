@@ -54,5 +54,10 @@ button:disabled, fieldset:disabled { opacity: .65; }
 .notice { color: #752f10; margin: .5rem 0 0; }
 .notice:empty { display: none; }
 .summary { white-space: pre-wrap; overflow-wrap: anywhere; background: #eef6f3; padding: 1rem; border-radius: 8px; }
+.nearby-results:empty { display: none; }
+.nearby-results li { padding: .75rem .25rem; border-bottom: 1px solid #cedddb; }
+.nearby-results li p { margin: .25rem 0; }
+#result-maps { margin: .75rem 0; }
+#result-maps summary { cursor: pointer; color: #075b51; font-weight: 650; }
 footer { width: min(740px, calc(100% - 2rem)); margin: 0 auto 2rem; font-size: .875rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

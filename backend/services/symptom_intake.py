@@ -16,6 +16,7 @@ EMERGENCY_GUIDANCE = (
     "call your local emergency services immediately. Do not wait for this app."
 )
 SOURCE = "https://www.nwas.nhs.uk/services/urgent-and-emergency-care-999/when-to-call-999/"
+CareKind = Literal["emergency", "orthopedics", "orthopedics_hospital", "hospital"]
 
 
 class SymptomIntake(BaseModel):
@@ -40,13 +41,15 @@ class IntakeResponse(BaseModel):
     recommendations: list[str] = Field(default_factory=list)
     care_label: str | None = None
     maps_query: str | None = None
+    care_kind: CareKind | None = None
 
 
 def summarize(intake: SymptomIntake) -> IntakeResponse:
     fields = (intake.message, intake.duration, intake.changes)
     if intake.warning_sign or any(has_warning_phrase(field) for field in fields):
         return IntakeResponse(
-            status="urgent", reply=EMERGENCY_GUIDANCE, source_url=SOURCE
+            status="urgent", reply=EMERGENCY_GUIDANCE, source_url=SOURCE,
+            care_kind="emergency",
         )
 
     lines = [f"Symptoms: {intake.message}"]

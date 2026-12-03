@@ -39,21 +39,30 @@
     <p id="result-reply"></p>
     <div id="emergency-map" hidden>
       <p>If the dispatcher advises you to travel, you can look up a nearby emergency department. Follow their instructions.</p>
-      <a href="https://www.google.com/maps/search/?api=1&amp;query=hospital+emergency+department+near+me" target="_blank" rel="noopener noreferrer">Find an emergency department on Google Maps</a>
     </div>
     <ul id="result-recommendations" hidden></ul>
-    <div id="result-maps" hidden>
+    <section id="nearby-care" hidden>
+      <h3>Nearby care</h3>
+      <p id="location-note">Health Nova uses your location to sort nearby places. The Overpass map service receives an approximate area.</p>
+      <button id="find-nearby" type="button" aria-describedby="location-note"></button>
+      <p id="nearby-notice" role="status"></p>
+      <ol id="nearby-results" class="nearby-results"></ol>
+      <p id="nearby-attribution" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">c OpenStreetMap contributors</a></p>
+    </section>
+    <details id="result-maps" hidden>
+      <summary>Wider Google Maps search</summary>
       <label for="maps-locality">City or area <span>(optional)</span></label>
       <input id="maps-locality" maxlength="80" placeholder="e.g. Bengaluru" aria-describedby="maps-note">
       <p id="maps-note">Google Maps receives the care category and any area you enter when you open the search.</p>
       <a id="maps-link" class="button" target="_blank" rel="noopener noreferrer"></a>
-    </div>
+    </details>
     <p class="summary" id="result-summary" hidden></p>
     <p id="result-limitation"></p>
     <a id="result-source" hidden>Read the NHS guidance</a>
   </section>
 </main>
 <footer>Educational tool for preparing a symptom summary. It cannot diagnose conditions or rule out emergencies.</footer>
+<script src="/assets/nearby.js" defer></script>
 <script src="/assets/app.js" defer></script>
 </body>
 </html>

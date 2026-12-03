@@ -61,7 +61,7 @@ def assess(state: CareState) -> CareState:
     intake = state["intake"]
     result = summarize(intake)
     words = " ".join((intake.message, intake.duration, intake.changes)).casefold()
-    words = re.sub(r"[\s_\-]+", " ", words.replace("’", "'"))
+    words = re.sub(r"[\s_\-]+", " ", words.replace("'", "'"))
     orthopedic = bool(BONE_OR_JOINT.search(words))
     injury = bool(INJURY.search(words))
     if result.status == "urgent":
@@ -80,6 +80,7 @@ def assess(state: CareState) -> CareState:
             "reply": "Seek urgent in-person assessment for the injury. Look for a hospital that can assess injuries and arrange an X-ray if needed.",
             "care_label": "Hospital for urgent injury assessment",
             "maps_query": "hospital emergency department with orthopedics",
+            "care_kind": "emergency",
             "source_url": INJURY_SOURCE,
         })}
 
@@ -89,6 +90,7 @@ def assess(state: CareState) -> CareState:
             "reply": "Contact a healthcare professional promptly for guidance on where to be assessed.",
             "care_label": "Hospital with orthopedics" if orthopedic else "Hospital or urgent care",
             "maps_query": "hospital emergency department with orthopedics" if orthopedic else "hospital urgent care",
+            "care_kind": "orthopedics_hospital" if orthopedic else "hospital",
         })}
 
     if orthopedic:
@@ -97,6 +99,7 @@ def assess(state: CareState) -> CareState:
             "reply": "An orthopedics clinic can assess bone and joint concerns. Contact the clinic to confirm it offers the care you need.",
             "care_label": "Orthopedics clinic or hospital",
             "maps_query": "orthopedic clinic or orthopedic hospital",
+            "care_kind": "orthopedics",
         })}
 
     if (
