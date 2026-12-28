@@ -2,6 +2,8 @@
 
 Health Nova offers general home care information, links to nearby care, and a symptom summary users can share with a healthcare professional. This educational project cannot diagnose a condition or rule out an emergency.
 
+<img src="https://raw.githubusercontent.com/sandeepklr12345-gif/sandeepklr12345-gif/58e17ee3f0b63732ab9feb02069dbad16c84ff58/metro/routes/clinic.svg" width="100%" alt="" />
+
 ## Run locally
 
 From the repository root in PowerShell:
